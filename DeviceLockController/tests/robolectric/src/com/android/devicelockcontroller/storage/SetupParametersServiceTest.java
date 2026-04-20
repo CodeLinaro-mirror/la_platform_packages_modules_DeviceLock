@@ -65,6 +65,12 @@ public final class SetupParametersServiceTest extends AbstractSetupParametersTes
         assertThat(mISetupParametersService.getTermsAndConditionsUrl())
                 .isEqualTo(TERMS_AND_CONDITIONS_URL);
         assertThat(mISetupParametersService.getSupportUrl()).isEqualTo(SUPPORT_URL);
+
+        List<String> expectedCustomProvisioningStringList = new ArrayList<>();
+        expectedCustomProvisioningStringList.add(CUSTOM_PROVISIONING_STRING_1);
+        expectedCustomProvisioningStringList.add(CUSTOM_PROVISIONING_STRING_2);
+        assertThat(mISetupParametersService.getCustomProvisioningStrings())
+                .containsExactlyElementsIn(expectedCustomProvisioningStringList);
     }
 
     @Test

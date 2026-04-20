@@ -111,6 +111,11 @@ public final class SetupParametersService extends Service {
                 public String getSupportUrl() {
                     return SetupParameters.getSupportUrl(mContext);
                 }
+
+                @Override
+                public List<String> getCustomProvisioningStrings() {
+                    return SetupParameters.getCustomProvisioningStrings(mContext);
+                }
             };
 
     @Override

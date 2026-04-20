@@ -36,4 +36,5 @@ interface ISetupParametersService {
     boolean isInstallingFromUnknownSourcesDisallowed();
     String getTermsAndConditionsUrl();
     String getSupportUrl();
+    List<String> getCustomProvisioningStrings();
 }

@@ -18,6 +18,7 @@ package com.android.devicelockcontroller.storage;
 
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_ALLOW_DEBUGGING;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_DISALLOW_INSTALLING_FROM_UNKNOWN_SOURCES;
+import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_CUSTOM_PROVISIONING_STRINGS;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_KIOSK_ALLOWLIST;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_KIOSK_APP_PROVIDER_NAME;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_KIOSK_DISABLE_OUTGOING_CALLS;
@@ -72,6 +73,7 @@ final class SetupParameters {
     private static final String KEY_TERMS_AND_CONDITIONS_URL =
             "terms-and-conditions-url";
     private static final String KEY_SUPPORT_URL = "support-url";
+    private static final String KEY_CUSTOM_PROVISIONING_STRINGS = "custom-provisioning-strings";
 
     private SetupParameters() {
     }
@@ -105,7 +107,8 @@ final class SetupParameters {
                 + "%s: %s\n"    // kiosk-app-provider-name:
                 + "%s: %s\n"    // disallow-installing-from-unknown-sources:
                 + "%s: %s\n"    // terms-and-conditions-url:
-                + "%s: %s\n",   // support-url:
+                + "%s: %s\n"    // support-url:
+                + "%s: %s\n",   // custom-provisioning-strings:
                 KEY_KIOSK_PACKAGE, getKioskPackage(context),
                 KEY_KIOSK_ALLOWLIST, getKioskAllowlist(context),
                 KEY_KIOSK_DISABLE_OUTGOING_CALLS, getOutgoingCallsDisabled(context),
@@ -118,7 +121,9 @@ final class SetupParameters {
                 KEY_DISALLOW_INSTALLING_FROM_UNKNOWN_SOURCES,
                 isInstallingFromUnknownSourcesDisallowed(context),
                 KEY_TERMS_AND_CONDITIONS_URL, getTermsAndConditionsUrl(context),
-                KEY_SUPPORT_URL, getSupportUrl(context)
+                KEY_SUPPORT_URL, getSupportUrl(context),
+                KEY_CUSTOM_PROVISIONING_STRINGS, getCustomProvisioningStrings(context)
+
         ));
     }
 
@@ -159,6 +164,8 @@ final class SetupParameters {
         editor.putString(KEY_TERMS_AND_CONDITIONS_URL,
                 bundle.getString(EXTRA_TERMS_AND_CONDITIONS_URL));
         editor.putString(KEY_SUPPORT_URL, bundle.getString(EXTRA_SUPPORT_URL));
+        editor.putStringSet(KEY_CUSTOM_PROVISIONING_STRINGS,
+                new ArraySet<>(bundle.getStringArrayList(EXTRA_CUSTOM_PROVISIONING_STRINGS)));
         editor.apply();
     }
 
@@ -285,6 +292,23 @@ final class SetupParameters {
     static String getSupportUrl(Context context) {
         return getSharedPreferences(context).getString(
                 KEY_SUPPORT_URL, /* defValue= */ null);
+    }
+
+    /**
+     * Get the list of custom provisioning strings.
+     *
+     * @param context Context used to get the shared preferences.
+     * @return The list of custom provisioning strings.
+     */
+    static ImmutableList<String> getCustomProvisioningStrings(Context context) {
+        SharedPreferences sharedPreferences = getSharedPreferences(context);
+        Set<String> customProvisioningStringsSet =
+                sharedPreferences.getStringSet(
+                        KEY_CUSTOM_PROVISIONING_STRINGS,
+                        /* defValue= */ null);
+        return customProvisioningStringsSet == null
+                ? ImmutableList.of()
+                : ImmutableList.copyOf(customProvisioningStringsSet);
     }
 
     static void clear(Context context) {

@@ -35,6 +35,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 
@@ -254,5 +255,19 @@ public final class SetupParametersClient extends DlcClient
     @SuppressWarnings("GuardedBy") // mLock already held in "call" (error prone).
     public ListenableFuture<String> getSupportUrl() {
         return call(() -> asInterface(getService()).getSupportUrl());
+    }
+
+    /**
+     * The List of custom provisioning strings for this device configurations.
+     *
+     * @return The List of custom provisioning strings.
+     */
+    @SuppressWarnings("GuardedBy")
+    public ListenableFuture<List<CustomProvisioningString>> getCustomStrings() {
+        return call(() -> {
+            List<String> customStringsList = asInterface(
+                    getService()).getCustomProvisioningStrings();
+            return CustomProvisioningString.deserializeCustomStrings(customStringsList);
+        });
     }
 }
