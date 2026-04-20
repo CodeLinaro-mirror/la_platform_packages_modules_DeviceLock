@@ -59,6 +59,7 @@ import com.android.devicelockcontroller.activities.ProvisioningProgress;
 import com.android.devicelockcontroller.activities.ProvisioningProgressController;
 import com.android.devicelockcontroller.common.DeviceLockConstants;
 import com.android.devicelockcontroller.common.DeviceLockConstants.ProvisionFailureReason;
+import com.android.devicelockcontroller.common.DeviceLockConstants.ProvisioningType;
 import com.android.devicelockcontroller.provision.worker.IsDeviceInApprovedCountryWorker;
 import com.android.devicelockcontroller.provision.worker.PauseProvisioningWorker;
 import com.android.devicelockcontroller.provision.worker.ReportDeviceProvisionStateWorker;
@@ -78,6 +79,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -354,23 +356,29 @@ public final class ProvisionHelperImpl implements ProvisionHelper {
             if (mFeatureFlagProvider.isRecolEnabled()) {
                 ReportDeviceProvisionStateWorker.reportSetupFailed(
                         WorkManager.getInstance(mContext), reason);
-                var unused = Futures.transformAsync(SetupParametersClient.getInstance()
-                                .getProvisioningType(),
-                        provisioningType -> {
-                            if (provisioningType
-                                    == DeviceLockConstants.ProvisioningType.TYPE_RECOL) {
-                                progressController.setProvisioningProgress(
-                                        ProvisioningProgress
-                                                .getMandatoryProvisioningFailedProgressNoResetTimer(
-                                                reason));
-                            } else {
-                                progressController.setProvisioningProgress(
-                                        ProvisioningProgress.getMandatoryProvisioningFailedProgress(
-                                                reason));
-                                mScheduler.scheduleMandatoryResetDeviceAlarm();
-                            }
-                            return null;
-                        }, mExecutor);
+                final var callback = new FutureCallback<Integer>() {
+                    @Override
+                    public void onSuccess(Integer type) {
+                        if (Objects.equals(type, ProvisioningType.TYPE_RECOL)) {
+                            progressController.setProvisioningProgress(
+                                    ProvisioningProgress
+                                            .getMandatoryProvisioningFailedProgressNoResetTimer(
+                                            reason));
+                        } else {
+                            progressController.setProvisioningProgress(
+                                    ProvisioningProgress.getMandatoryProvisioningFailedProgress(
+                                            reason));
+                            mScheduler.scheduleMandatoryResetDeviceAlarm();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Throwable t) {
+                        LogUtil.e(TAG, "Failed to get provisioning type", t);
+                    }
+                };
+                Futures.addCallback(SetupParametersClient.getInstance().getProvisioningType(),
+                        callback, mExecutor);
             } else {
                 ReportDeviceProvisionStateWorker.reportSetupFailed(
                         WorkManager.getInstance(mContext), reason);
