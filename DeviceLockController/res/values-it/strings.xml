@@ -46,6 +46,8 @@
     <string name="open_source_licenses" msgid="6464389386262455443">"Licenze open source"</string>
     <string name="footer_notice_content_description" msgid="2160540400079419440">"Le funzionalità di gestione nella sezione relativa al dispositivo finanziato delle impostazioni Sicurezza non si applicano a questo dispositivo."</string>
     <string name="device_provided_by_provider" msgid="290593329676291991">"Questo dispositivo è fornito da <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
+    <!-- no translation found for device_prepaid_by_provider (8135198965274819297) -->
+    <skip />
     <string name="device_used_as_collateral" msgid="3798654034884640393">"Questo dispositivo è in fase di configurazione come garanzia per un prestito da parte di <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="download_kiosk_app" msgid="1845089944897502656">"L\'app kiosk verrà scaricata e installata automaticamente"</string>
     <string name="install_kiosk_app_secondary_user" msgid="49911908012320834">"L\'app kiosk verrà installata per questo utente"</string>

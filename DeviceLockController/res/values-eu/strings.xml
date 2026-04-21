@@ -46,6 +46,8 @@
     <string name="open_source_licenses" msgid="6464389386262455443">"Kode irekiko lizentziak"</string>
     <string name="footer_notice_content_description" msgid="2160540400079419440">"Segurtasun-ezarpenetako gailu finantzatuaren ataleko kudeaketa-gaitasunak ez dira gailu honetan aplikagarriak."</string>
     <string name="device_provided_by_provider" msgid="290593329676291991">"<xliff:g id="PROVIDER_NAME">%1$s</xliff:g> hornitzaileak eman du gailu hau"</string>
+    <!-- no translation found for device_prepaid_by_provider (8135198965274819297) -->
+    <skip />
     <string name="device_used_as_collateral" msgid="3798654034884640393">"Gailua mailegu baten berme gisa ezartzen ari da <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> erabiltzailea"</string>
     <string name="download_kiosk_app" msgid="1845089944897502656">"Kiosko-aplikazioa automatikoki deskargatu eta instalatuko da."</string>
     <string name="install_kiosk_app_secondary_user" msgid="49911908012320834">"Erabiltzaile horri kiosko-aplikazioa instalatuko zaio"</string>

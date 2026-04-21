@@ -46,6 +46,8 @@
     <string name="open_source_licenses" msgid="6464389386262455443">"開放原始碼授權"</string>
     <string name="footer_notice_content_description" msgid="2160540400079419440">"喺安全性設定入面，分期付款裝置部分嘅管理功能套用唔到去呢部裝置"</string>
     <string name="device_provided_by_provider" msgid="290593329676291991">"此裝置由「<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>」提供"</string>
+    <!-- no translation found for device_prepaid_by_provider (8135198965274819297) -->
+    <skip />
     <string name="device_used_as_collateral" msgid="3798654034884640393">"正在將此裝置設定為 <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> 貸款抵押品。"</string>
     <string name="download_kiosk_app" msgid="1845089944897502656">"系統將自動下載及安裝 Kiosk 應用程式"</string>
     <string name="install_kiosk_app_secondary_user" msgid="49911908012320834">"系統將為此使用者安裝 Kiosk 應用程式"</string>
