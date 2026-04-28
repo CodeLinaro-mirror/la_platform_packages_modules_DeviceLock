@@ -46,8 +46,7 @@
     <string name="open_source_licenses" msgid="6464389386262455443">"විවෘත මූලාශ්‍ර බලපත්‍ර"</string>
     <string name="footer_notice_content_description" msgid="2160540400079419440">"ආරක්ෂක සැකසීම්වල මූල්‍යමය උපාංග අංශයේ කළමනාකරණ හැකියා මෙම උපාංගයට අදාළ නොවේ."</string>
     <string name="device_provided_by_provider" msgid="290593329676291991">"මෙම උපාංගය <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> මගින් සපයනු ලබයි"</string>
-    <!-- no translation found for device_prepaid_by_provider (8135198965274819297) -->
-    <skip />
+    <string name="device_prepaid_by_provider" msgid="8135198965274819297">"ඔබ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> පෙරගෙවුම් අගුළු දැමූ උපාංගයක් භාවිතා කරයි"</string>
     <string name="device_used_as_collateral" msgid="3798654034884640393">"මෙම උපාංගය <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> විසින් ණයක් සඳහා ඇපයක් ලෙස පිහිටුවමින් ඇත"</string>
     <string name="download_kiosk_app" msgid="1845089944897502656">"Kiosk යෙදුම ස්වයංක්‍රීයව බාගත කර ස්ථාපනය කරනු ලැබේ"</string>
     <string name="install_kiosk_app_secondary_user" msgid="49911908012320834">"මෙම පරිශීලකයා සඳහා Kiosk යෙදුම ස්ථාපනය කරනු ලැබේ"</string>

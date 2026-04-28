@@ -46,8 +46,7 @@
     <string name="open_source_licenses" msgid="6464389386262455443">"អាជ្ញាបណ្ណ​កូដ​ចំហ"</string>
     <string name="footer_notice_content_description" msgid="2160540400079419440">"សមត្ថភាព​គ្រប់គ្រង​នៅក្នុងផ្នែក​ការកំណត់​សុវត្ថិភាព​របស់ឧបករណ៍​ដែលទទួលបាន​ហិរញ្ញប្បទាន​មិនអនុវត្ត​ចំពោះ​ឧបករណ៍នេះទេ។"</string>
     <string name="device_provided_by_provider" msgid="290593329676291991">"ឧបករណ៍នេះត្រូវបានផ្ដល់ដោយ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for device_prepaid_by_provider (8135198965274819297) -->
-    <skip />
+    <string name="device_prepaid_by_provider" msgid="8135198965274819297">"អ្នកកំពុងប្រើឧបករណ៍ដែលជាប់សោដែលបានទូទាត់ជាមុន <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="device_used_as_collateral" msgid="3798654034884640393">"ឧបករណ៍នេះកំពុងត្រូវបានរៀបចំជាសម្ភារៈផ្សព្វផ្សាយសម្រាប់កម្ចីដោយ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="download_kiosk_app" msgid="1845089944897502656">"កម្មវិធីបញ្ជរនឹង​ត្រូវបានទាញយក និងដំឡើងដោយស្វ័យប្រវត្តិ"</string>
     <string name="install_kiosk_app_secondary_user" msgid="49911908012320834">"កម្មវិធីបញ្ជរនឹងត្រូវបានដំឡើងសម្រាប់អ្នកប្រើប្រាស់នេះ"</string>

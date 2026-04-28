@@ -46,8 +46,7 @@
     <string name="open_source_licenses" msgid="6464389386262455443">"Nyílt forráskódú licencek"</string>
     <string name="footer_notice_content_description" msgid="2160540400079419440">"A Biztonsági beállítások Finanszírozott eszközök adatai részében található kezelési lehetőségek nem vonatkoznak erre az eszközre."</string>
     <string name="device_provided_by_provider" msgid="290593329676291991">"Ezt az eszközt a(z) <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> biztosítja"</string>
-    <!-- no translation found for device_prepaid_by_provider (8135198965274819297) -->
-    <skip />
+    <string name="device_prepaid_by_provider" msgid="8135198965274819297">"Egy <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> szolgáltatóhoz tartozó, feltöltőkártyás, szolgáltatófüggő eszközt használ"</string>
     <string name="device_used_as_collateral" msgid="3798654034884640393">"Az eszköz <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>-kölcsön fedezeteként van beállítva."</string>
     <string name="download_kiosk_app" msgid="1845089944897502656">"A kioszkalkalmazás automatikusan letöltődik és települ"</string>
     <string name="install_kiosk_app_secondary_user" msgid="49911908012320834">"A kioszkalkalmazás telepítésre kerül ezen felhasználó számára"</string>

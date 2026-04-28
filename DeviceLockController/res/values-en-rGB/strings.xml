@@ -46,8 +46,7 @@
     <string name="open_source_licenses" msgid="6464389386262455443">"Open-source licences"</string>
     <string name="footer_notice_content_description" msgid="2160540400079419440">"The management capabilities in the financed device section of security settings don\'t apply to this device."</string>
     <string name="device_provided_by_provider" msgid="290593329676291991">"This device is provided by <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for device_prepaid_by_provider (8135198965274819297) -->
-    <skip />
+    <string name="device_prepaid_by_provider" msgid="8135198965274819297">"You are using a <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> prepaid locked device"</string>
     <string name="device_used_as_collateral" msgid="3798654034884640393">"This device is being set up as collateral for a loan by <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="download_kiosk_app" msgid="1845089944897502656">"The kiosk app will be downloaded and installed automatically"</string>
     <string name="install_kiosk_app_secondary_user" msgid="49911908012320834">"The kiosk app will be installed for this user"</string>

@@ -46,8 +46,7 @@
     <string name="open_source_licenses" msgid="6464389386262455443">"Açıq mənbə lisenziyaları"</string>
     <string name="footer_notice_content_description" msgid="2160540400079419440">"Təhlükəsizlik ayarlarının maliyyələşdirilən cihaz bölməsindəki idarəetmə imkanları bu cihaza tətbiq edilmir."</string>
     <string name="device_provided_by_provider" msgid="290593329676291991">"Bu cihaz <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> tərəfindən təmin edilib"</string>
-    <!-- no translation found for device_prepaid_by_provider (8135198965274819297) -->
-    <skip />
+    <string name="device_prepaid_by_provider" msgid="8135198965274819297">"<xliff:g id="PROVIDER_NAME">%1$s</xliff:g> Əvvəlcədən ödənişli kilidli cihazdan istifadə edirsiniz"</string>
     <string name="device_used_as_collateral" msgid="3798654034884640393">"Bu cihaz <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> tərəfindən kredit üçün girov kimi ayarlanır"</string>
     <string name="download_kiosk_app" msgid="1845089944897502656">"Köşk tətbiqi avtomatik endiriləcək və quraşdırılacaq"</string>
     <string name="install_kiosk_app_secondary_user" msgid="49911908012320834">"Bu istifadəçi üçün Köşk tətbiqi quraşdırılacaq"</string>

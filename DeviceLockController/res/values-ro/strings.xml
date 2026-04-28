@@ -46,8 +46,7 @@
     <string name="open_source_licenses" msgid="6464389386262455443">"Licențe open source"</string>
     <string name="footer_notice_content_description" msgid="2160540400079419440">"Capacitățile de gestionare din secțiunea privind dispozitivele finanțate din Setări de securitate nu se aplică pentru acest dispozitiv."</string>
     <string name="device_provided_by_provider" msgid="290593329676291991">"Acest dispozitiv este oferit de <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
-    <!-- no translation found for device_prepaid_by_provider (8135198965274819297) -->
-    <skip />
+    <string name="device_prepaid_by_provider" msgid="8135198965274819297">"Folosești un dispozitiv cu plată anticipată, blocat în rețeaua <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="device_used_as_collateral" msgid="3798654034884640393">"Acest dispozitiv este configurat ca garanție pentru un împrumut oferit de <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="download_kiosk_app" msgid="1845089944897502656">"Aplicația chioșc va fi descărcată și instalată automat"</string>
     <string name="install_kiosk_app_secondary_user" msgid="49911908012320834">"Aplicația chioșc va fi instalată pentru acest utilizator"</string>
