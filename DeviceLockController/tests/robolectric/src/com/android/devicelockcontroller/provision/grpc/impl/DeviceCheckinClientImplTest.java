@@ -25,7 +25,10 @@ import static com.android.devicelockcontroller.common.DeviceLockConstants.USER_D
 
 import static com.google.common.truth.Truth.assertThat;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import android.content.Context;
 import android.net.ConnectivityManager;
@@ -70,6 +73,7 @@ import io.grpc.inprocess.InProcessServerBuilder;
 import io.grpc.stub.StreamObserver;
 import io.grpc.testing.GrpcCleanupRule;
 
+import java.net.InetAddress;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -143,7 +147,11 @@ public final class DeviceCheckinClientImplTest {
         ConnectivityManager connectivityManager = mContext.getSystemService(
                 ConnectivityManager.class);
         mShadowConnectivityManager = Shadows.shadowOf(connectivityManager);
-        mNonVpnNetwork = ShadowNetwork.newInstance(NON_VPN_NET_ID);
+        // Robolectric does not support Network.getByName(), so we need to mock it.
+        mNonVpnNetwork = mock(Network.class);
+        when(mNonVpnNetwork.getByName(any(String.class)))
+                .thenReturn(InetAddress.getByName("1.2.3.4"));
+        when(mNonVpnNetwork.getPrivateDnsBypassingCopy()).thenReturn(mNonVpnNetwork);
 
         final ClientInterceptor clientInterceptor = new ClientInterceptor() {
             @Override
@@ -161,8 +169,8 @@ public final class DeviceCheckinClientImplTest {
         mDeviceCheckInClientImpl = new DeviceCheckInClientImpl(
                 clientInterceptor,
                 connectivityManager,
-                (host, port, socketFactory) -> {
-                    final String serverName = (socketFactory == mNonVpnNetwork.getSocketFactory())
+                (host, port, network) -> {
+                    final String serverName = (mNonVpnNetwork == network)
                             ? mNonVpnServerName : mDefaultNetworkServerName;
                     ManagedChannel newChannel =
                             InProcessChannelBuilder.forName(serverName).directExecutor().build();
