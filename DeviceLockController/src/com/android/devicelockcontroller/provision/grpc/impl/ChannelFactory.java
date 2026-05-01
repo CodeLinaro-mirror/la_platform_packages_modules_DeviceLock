@@ -16,15 +16,13 @@
 
 package com.android.devicelockcontroller.provision.grpc.impl;
 
+import android.net.Network;
 import androidx.annotation.Nullable;
 
 import io.grpc.ManagedChannel;
 
-import javax.net.SocketFactory;
-
 /**
- * Factory that makes {@link io.grpc.ManagedChannel} that uses sockets from a provided
- * {@link javax.net.SocketFactory}.
+ * Factory that makes {@link io.grpc.ManagedChannel} that may uses a specific {@link Network}.
  */
 interface ChannelFactory {
 
@@ -40,12 +38,12 @@ interface ChannelFactory {
     }
 
     /**
-     * Build channel which only uses sockets from the provided factory.
+     * Build channel which use the specified network.
      *
      * @param host host name
      * @param port port
-     * @param socketFactory null to use the default
+     * @param network null to use the default network.
      * @return the newly created channel
      */
-    ManagedChannel buildChannel(String host, int port, @Nullable SocketFactory socketFactory);
+    ManagedChannel buildChannel(String host, int port, @Nullable Network network);
 }
