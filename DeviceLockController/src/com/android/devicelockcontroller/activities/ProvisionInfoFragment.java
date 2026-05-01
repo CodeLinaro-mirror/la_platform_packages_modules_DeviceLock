@@ -46,6 +46,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.devicelockcontroller.FeatureFlagProvider;
 import com.android.devicelockcontroller.R;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
 import com.android.devicelockcontroller.policy.PolicyObjectsProvider;
 import com.android.devicelockcontroller.policy.ProvisionHelper;
 import com.android.devicelockcontroller.policy.ProvisionHelperImpl;
@@ -53,9 +54,7 @@ import com.android.devicelockcontroller.util.LogUtil;
 
 import java.util.Objects;
 
-/**
- * The screen that provides information about the provision.
- */
+/** The screen that provides information about the provision. */
 public final class ProvisionInfoFragment extends Fragment {
 
     private static final String TAG = "ProvisionInfoFragment";
@@ -100,8 +99,7 @@ public final class ProvisionInfoFragment extends Fragment {
             return;
         }
         ProvisionInfoListAdapter adapter = new ProvisionInfoListAdapter();
-        viewModel.mProvisionInfoListLiveData.observe(getViewLifecycleOwner(),
-                adapter::submitList);
+        viewModel.mProvisionInfoListLiveData.observe(getViewLifecycleOwner(), adapter::submitList);
         recyclerView.setAdapter(adapter);
         ImageView imageView = view.findViewById(R.id.header_icon);
         if (imageView == null) {
@@ -115,10 +113,14 @@ public final class ProvisionInfoFragment extends Fragment {
             LogUtil.e(TAG, "Could not find header TextView, should not reach here.");
             return;
         }
-        viewModel.mHeaderTextLiveData.observe(getViewLifecycleOwner(),
+        viewModel.mHeaderTextLiveData.observe(
+                getViewLifecycleOwner(),
                 pair -> {
                     if (pair.first > 0 && !TextUtils.isEmpty(pair.second)) {
-                        headerTextView.setText(getString(pair.first, pair.second));
+                        int resolvedHeaderId =
+                                StringResolverUtils.getInstance(requireContext())
+                                        .getString(pair.first);
+                        headerTextView.setText(getString(resolvedHeaderId, pair.second));
                     }
                 });
 
@@ -127,16 +129,21 @@ public final class ProvisionInfoFragment extends Fragment {
             LogUtil.e(TAG, "Could not find subheader TextView, should not reach here.");
             return;
         }
-        viewModel.mSubHeaderTextLiveData.observe(getViewLifecycleOwner(),
+        viewModel.mSubHeaderTextLiveData.observe(
+                getViewLifecycleOwner(),
                 pair -> {
                     if (pair.first > 0 && !TextUtils.isEmpty(pair.second)) {
-                        subheaderTextView.setText(getString(pair.first, pair.second));
+                        int resolvedSubHeaderId =
+                                StringResolverUtils.getInstance(requireContext())
+                                        .getString(pair.first);
+                        subheaderTextView.setText(getString(resolvedSubHeaderId, pair.second));
                     }
                 });
         Button next = view.findViewById(R.id.button_next);
         checkNotNull(next);
         Context context = requireContext().getApplicationContext();
-        viewModel.mIsMandatoryLiveData.observe(this,
+        viewModel.mIsMandatoryLiveData.observe(
+                this,
                 isMandatory -> {
                     if (!isMandatory) {
                         next.setText(R.string.start);
@@ -148,17 +155,21 @@ public final class ProvisionInfoFragment extends Fragment {
         next.setOnClickListener(
                 v -> startActivity(new Intent(context, ProvisioningActivity.class)));
 
-        ProvisionHelper provisionHelper = new ProvisionHelperImpl(context,
-                ((PolicyObjectsProvider) context).getProvisionStateController());
-        mResultLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(),
-                isGranted -> provisionHelper.pauseProvision());
-        updatePreviousButton(checkNotNull(view.findViewById(R.id.button_previous)), viewModel,
-                provisionHelper);
+        ProvisionHelper provisionHelper =
+                new ProvisionHelperImpl(
+                        context, ((PolicyObjectsProvider) context).getProvisionStateController());
+        mResultLauncher =
+                registerForActivityResult(
+                        new ActivityResultContracts.RequestPermission(),
+                        isGranted -> provisionHelper.pauseProvision());
+        updatePreviousButton(
+                checkNotNull(view.findViewById(R.id.button_previous)), viewModel, provisionHelper);
     }
 
-    private void updatePreviousButton(Button previous, ProvisionInfoViewModel viewModel,
-            ProvisionHelper provisionHelper) {
-        viewModel.mIsMandatoryLiveData.observe(this,
+    private void updatePreviousButton(
+            Button previous, ProvisionInfoViewModel viewModel, ProvisionHelper provisionHelper) {
+        viewModel.mIsMandatoryLiveData.observe(
+                this,
                 isMandatory -> {
                     if (!isMandatory) {
                         previous.setText(R.string.do_it_in_one_hour);
@@ -166,8 +177,8 @@ public final class ProvisionInfoFragment extends Fragment {
                     }
                 });
 
-
-        viewModel.mIsProvisionForcedLiveData.observe(getViewLifecycleOwner(),
+        viewModel.mIsProvisionForcedLiveData.observe(
+                getViewLifecycleOwner(),
                 isProvisionForced -> {
                     // Allow the user to defer provisioning only when provisioning is not forced.
                     previous.setEnabled(!isProvisionForced);
@@ -175,7 +186,8 @@ public final class ProvisionInfoFragment extends Fragment {
                         previous.setOnClickListener(
                                 v -> {
                                     int notificationPermission =
-                                            ContextCompat.checkSelfPermission(requireContext(),
+                                            ContextCompat.checkSelfPermission(
+                                                    requireContext(),
                                                     Manifest.permission.POST_NOTIFICATIONS);
                                     if (PackageManager.PERMISSION_GRANTED
                                             == notificationPermission) {

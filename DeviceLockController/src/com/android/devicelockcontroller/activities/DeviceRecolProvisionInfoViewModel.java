@@ -20,32 +20,41 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.devicelockcontroller.R;
 import com.android.devicelockcontroller.activities.ProvisionInfo.ProvisionInfoType;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
 
 import java.util.List;
 
-/**
- * This class provides resources and data used for the device recollateralization use case.
- */
+/** This class provides resources and data used for the device recollateralization use case. */
 public class DeviceRecolProvisionInfoViewModel extends ProvisionInfoViewModel {
     private static final int MANDATORY_HEADER_TEXT_ID = R.string.device_used_as_collateral;
     private static final int SUB_HEADER_TEXT_ID = R.string.enroll_your_device_recol_subheader;
 
-    @VisibleForTesting
-    static final ProvisionInfo[] PROVISION_INFOS = new ProvisionInfo[]{
-            new ProvisionInfo(R.drawable.ic_file_download_24px,
-                    R.string.download_kiosk_app,
-                    ProvisionInfoType.REGULAR),
-            new ProvisionInfo(R.drawable.ic_lock_outline_24px,
-                    R.string.restrict_device_if_missing_payment,
-                    ProvisionInfoType.TERMS_AND_CONDITIONS),
-            new ProvisionInfo(R.drawable.ic_help_24px,
-                    R.string.contact_provider_for_help,
-                    ProvisionInfoType.SUPPORT)};
+    private final StringResolverUtils mStringResolver;
 
-    public DeviceRecolProvisionInfoViewModel() {
-        mMandatoryHeaderTextId = MANDATORY_HEADER_TEXT_ID;
-        mSubHeaderTextId = SUB_HEADER_TEXT_ID;
-        mProvisionInfoList = List.of(PROVISION_INFOS);
+    @VisibleForTesting
+    ProvisionInfo[] buildProvisionInfo() {
+        return new ProvisionInfo[] {
+            new ProvisionInfo(
+                    R.drawable.ic_file_download_24px,
+                    mStringResolver.getString(R.string.download_kiosk_app),
+                    ProvisionInfoType.REGULAR),
+            new ProvisionInfo(
+                    R.drawable.ic_lock_outline_24px,
+                    mStringResolver.getString(R.string.restrict_device_if_missing_payment),
+                    ProvisionInfoType.TERMS_AND_CONDITIONS),
+            new ProvisionInfo(
+                    R.drawable.ic_help_24px,
+                    mStringResolver.getString(R.string.contact_provider_for_help),
+                    ProvisionInfoType.SUPPORT)
+        };
+    }
+
+    public DeviceRecolProvisionInfoViewModel(StringResolverUtils stringResolver) {
+        super();
+        mStringResolver = stringResolver;
+        mMandatoryHeaderTextId = mStringResolver.getString(MANDATORY_HEADER_TEXT_ID);
+        mSubHeaderTextId = mStringResolver.getString(SUB_HEADER_TEXT_ID);
+        mProvisionInfoList = List.of(buildProvisionInfo());
         retrieveData();
     }
 }
