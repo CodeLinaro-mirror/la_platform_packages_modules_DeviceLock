@@ -25,10 +25,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.os.UserManager;
 import android.provider.Settings;
 import android.provider.Settings.Secure;
+import android.telephony.TelephonyManager;
 import android.util.ArraySet;
 
 import androidx.work.WorkManager;
@@ -196,22 +196,30 @@ final class LockTaskModePolicyHandler implements PolicyHandler {
      * The allowlist for lock task mode is composed by the following rules.
      *   1. Add the packages from lock_task_allowlist array from config.xml. These packages are
      *      required for essential services to work.
-     *   2. Find the default app used as dialer (should be a System App).
-     *   3. Find the default app used for Settings (should be a System App).
-     *   4. Find the default app used for permissions (should be a System App).
-     *   5. Find the default InputMethod.
-     *   6. Add the DLC app.
-     *   7. Append the kiosk and packages allow-listed through setup parameters if applicable.
+     *   2. Find all potential apps used as emergency dialer
+     *      (safety hub app can delegate its responsibility to other platform apps).
+     *   3. Find the default app used as dialer (should be a System App).
+     *   4. Find the default app used for Settings (should be a System App).
+     *   5. Find the default app used for permissions (should be a System App).
+     *   6. Find the default InputMethod.
+     *   7. Add the DLC app.
+     *   8. Append the kiosk and packages allow-listed through setup parameters if applicable.
      */
     private ListenableFuture<ArraySet<String>> composeAllowlist(boolean includeKiosk) {
         return Futures.submit(() -> {
             String[] allowlistArray =
                     mContext.getResources().getStringArray(R.array.lock_task_allowlist);
             ArraySet<String> allowlistPackages = new ArraySet<>(allowlistArray);
-            allowlistSystemAppForAction(Intent.ACTION_DIAL, allowlistPackages);
-            allowlistSystemAppForAction(Settings.ACTION_SETTINGS, allowlistPackages);
+            allowlistSystemAppForAction(Intent.ACTION_DIAL_EMERGENCY,
+                allowlistPackages, /* shouldAllowAll= */ true);
+            allowlistSystemAppForAction(TelephonyManager.ACTION_EMERGENCY_ASSISTANCE,
+                allowlistPackages, /* shouldAllowAll= */ false);
+            allowlistSystemAppForAction(Intent.ACTION_DIAL,
+                allowlistPackages, /* shouldAllowAll= */ false);
+            allowlistSystemAppForAction(Settings.ACTION_SETTINGS,
+                allowlistPackages, /* shouldAllowAll= */ false);
             allowlistSystemAppForAction(PackageManager.ACTION_REQUEST_PERMISSIONS,
-                    allowlistPackages);
+                allowlistPackages, /* shouldAllowAll= */ false);
             allowlistInputMethod(allowlistPackages);
             allowlistCellBroadcastReceiver(allowlistPackages);
             allowlistPackages.add(mContext.getPackageName());
@@ -226,21 +234,39 @@ final class LockTaskModePolicyHandler implements PolicyHandler {
         }, mBgExecutor);
     }
 
-    private void allowlistSystemAppForAction(String action, ArraySet<String> allowlistPackages) {
+    private void allowlistSystemAppForAction(String action,
+            ArraySet<String> allowlistPackages, boolean shouldAllowAll) {
         final PackageManager pm = mContext.getPackageManager();
         final Intent intent = new Intent(action);
         intent.addCategory(Intent.CATEGORY_DEFAULT);
-        final List<ResolveInfo> resolveInfoList =
-                pm.queryIntentActivities(intent, PackageManager.MATCH_SYSTEM_ONLY);
-        if (resolveInfoList.isEmpty()) {
-            LogUtil.e(TAG,
-                    String.format(Locale.US, "Could not find the system app for %s", action));
+        List<String> packageNames =
+                pm.queryIntentActivities(intent, PackageManager.MATCH_SYSTEM_ONLY).stream()
+                        .map(resolveInfo -> resolveInfo.activityInfo.packageName)
+                        .toList();
 
+        if (packageNames.isEmpty()) {
+            LogUtil.w(
+                    TAG,
+                    String.format(
+                            Locale.US,
+                            "No system app possibilities found for action %s",
+                            action));
             return;
         }
-        final String packageName = resolveInfoList.get(0).activityInfo.packageName;
-        LogUtil.i(TAG, String.format(Locale.US, "Using %s for %s", packageName, action));
-        allowlistPackages.add(packageName);
+
+        LogUtil.i(
+                TAG,
+                String.format(
+                        Locale.US,
+                        "System app possibilities for action %s are: %s",
+                        action,
+                        packageNames));
+
+        if (shouldAllowAll) {
+            allowlistPackages.addAll(packageNames);
+        } else {
+            allowlistPackages.add(packageNames.get(0));
+        }
     }
 
     private void allowlistInputMethod(ArraySet<String> allowlistPackages) {
