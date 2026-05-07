@@ -33,12 +33,15 @@ import com.android.devicelockcontroller.proto.GetDeviceCheckinStatusResponse;
 import com.android.devicelockcontroller.proto.NextCheckinInformation;
 import com.android.devicelockcontroller.provision.grpc.GetDeviceCheckInStatusGrpcResponse;
 import com.android.devicelockcontroller.provision.grpc.ProvisioningConfiguration;
+import com.android.devicelockcontroller.storage.CustomProvisioningString;
 
 import com.google.protobuf.Timestamp;
 
 import io.grpc.Status;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Wrapper for response and status objects for a GetDeviceCheckinStatusResponse.
@@ -105,6 +108,17 @@ final class GetDeviceCheckInStatusGrpcResponseWrapper extends GetDeviceCheckInSt
         }
         ConfigurationInfo info =
                 mNextStep.getDeviceProvisioningInformation().getConfigurationInformation();
+
+        List<CustomProvisioningString> customProvisioningStrings = info.getConfigurationCustomProvisioningStringList().stream()
+                .map(
+                        configurationCustomProvisioningString ->
+                                new CustomProvisioningString(
+                                        configurationCustomProvisioningString
+                                                .getStandardApexResourceId(),
+                                        configurationCustomProvisioningString
+                                                .getCustomApexResourceId()))
+                .collect(Collectors.toList());
+
         return new ProvisioningConfiguration(
                 info.getKioskAppProviderName(),
                 info.getKioskAppPackage(),
@@ -113,7 +127,8 @@ final class GetDeviceCheckInStatusGrpcResponseWrapper extends GetDeviceCheckInSt
                 info.getKioskAppEnableNotifications(),
                 info.getDisallowInstallingFromUnknownSources(),
                 info.getTermsAndConditionsUrl(),
-                info.getSupportUrl());
+                info.getSupportUrl(),
+                CustomProvisioningString.serializeCustomStrings(customProvisioningStrings));
     }
 
     @Override

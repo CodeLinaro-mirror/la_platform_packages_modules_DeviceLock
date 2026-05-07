@@ -166,7 +166,8 @@ public final class DeviceCheckInClientDebug extends DeviceCheckInClient {
                         /* kioskAppEnableEnableNotifications= */ false,
                         /* disallowInstallingFromUnknownSources= */ false,
                         /* termsAndConditionsUrl= */ "",
-                        /* supportUrl= */ "");
+                        /* supportUrl= */ "",
+                        /* customProvisioningStrings= */ List.of(""));
             }
 
             @Override

@@ -18,6 +18,9 @@ package com.android.devicelockcontroller.storage;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.android.devicelockcontroller.proto.ConfigurationCustomProvisioningString;
+import com.android.devicelockcontroller.proto.ConfigurationInfo;
+
 public class CustomProvisioningString {
     private static final String TAG = "CustomProvisioningString";
 

@@ -123,7 +123,8 @@ public final class DeviceCheckInHelperTest {
                     /* kioskAppEnableEnableNotifications= */ true,
                     /* disallowInstallingFromUnknownSources= */ false,
                     /* termsAndConditionsUrl= */ "test_terms_and_configurations_url",
-                    /* supportUrl= */ "test_support_url");
+                    /* supportUrl= */ "test_support_url",
+                    /* customProvisioningStrings= */ List.of("standard1-custom1", "standard2-custom2"));
     static final int DEVICE_ID_TYPE_BITMAP =
             (1 << DEVICE_ID_TYPE_IMEI) | (1 << DEVICE_ID_TYPE_MEID);
     static final String FAKE_APEX_PACKAGE = "fake_apex";
