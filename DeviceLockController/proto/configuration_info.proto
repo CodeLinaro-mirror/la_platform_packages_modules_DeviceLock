@@ -33,6 +33,14 @@ enum ConfigurationStatus {
   CONFIGURATION_STATUS_ARCHIVED = 2;
 }
 
+message ConfigurationCustomProvisioningString {
+  // The ApexResourceId for the standard string.
+  required string standard_apex_resource_id = 1;
+
+  // The ApexResourceId for the custom string option.
+  required string custom_apex_resource_id = 2;
+}
+
 message ConfigurationInfo {
   // The URL to download the kiosk app for non-GMS devices.
   // DEPRECATED: This feature has been deprecated. The field will soon be
@@ -75,4 +83,8 @@ message ConfigurationInfo {
 
   // The URL to the support page the user can use to get help.
   optional string support_url = 11;
+
+  // The list of custom strings to be displayed on the provisioning screen.
+  repeated ConfigurationCustomProvisioningString
+      configuration_custom_provisioning_string = 12;
 }

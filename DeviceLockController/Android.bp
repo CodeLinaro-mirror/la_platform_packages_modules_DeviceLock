@@ -86,7 +86,10 @@ java_library {
 
 java_library {
     name: "devicelockcontroller-grpc-interface-lib",
-    srcs: ["src/com/android/devicelockcontroller/provision/grpc/**/*.java"],
+    srcs: [
+        "src/com/android/devicelockcontroller/provision/grpc/**/*.java",
+        "src/com/android/devicelockcontroller/storage/CustomProvisioningString.java",
+    ],
     sdk_version: "module_current",
     min_sdk_version: "UpsideDownCake",
     apex_available: ["com.android.devicelock"],

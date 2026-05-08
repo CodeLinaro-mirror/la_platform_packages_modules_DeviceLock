@@ -23,7 +23,10 @@ import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_KIOSK_ENABLE_NOTIFICATIONS_IN_LOCK_TASK_MODE;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_KIOSK_PACKAGE;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_SUPPORT_URL;
+import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_CUSTOM_PROVISIONING_STRINGS;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_TERMS_AND_CONDITIONS_URL;
+import com.android.devicelockcontroller.proto.ConfigurationCustomProvisioningString;
+import com.android.devicelockcontroller.storage.CustomProvisioningString;
 
 import android.os.Bundle;
 
@@ -60,13 +63,17 @@ public final class ProvisioningConfiguration {
     // The URL to the support page the user can use to get help.
     private final String mSupportUrl;
 
+    // The custom string to be displayed on the provisioning screen.
+    private final List<String> mCustomProvisioningStrings;
+
     public ProvisioningConfiguration(
             String kioskAppProviderName,
             String kioskAppPackageName,
             List<String> kioskAppAllowlistPackages,
             boolean kioskAppEnableOutgoingCalls, boolean kioskAppEnableEnableNotifications,
             boolean disallowInstallingFromUnknownSources, String termsAndConditionsUrl,
-            String supportUrl) {
+            String supportUrl,
+            List<String> customProvisioningStrings) {
         mKioskAppProviderName = kioskAppProviderName;
         mKioskAppPackageName = kioskAppPackageName;
         mKioskAppAllowlistPackages = kioskAppAllowlistPackages;
@@ -75,6 +82,7 @@ public final class ProvisioningConfiguration {
         mDisallowInstallingFromUnknownSources = disallowInstallingFromUnknownSources;
         mTermsAndConditionsUrl = termsAndConditionsUrl;
         mSupportUrl = supportUrl;
+        mCustomProvisioningStrings = customProvisioningStrings;
     }
 
     /**
@@ -93,6 +101,8 @@ public final class ProvisioningConfiguration {
                 mDisallowInstallingFromUnknownSources);
         bundle.putString(EXTRA_TERMS_AND_CONDITIONS_URL, mTermsAndConditionsUrl);
         bundle.putString(EXTRA_SUPPORT_URL, mSupportUrl);
+        bundle.putStringArrayList(EXTRA_CUSTOM_PROVISIONING_STRINGS,
+                new ArrayList<>(mCustomProvisioningStrings));
         return bundle;
     }
 }
