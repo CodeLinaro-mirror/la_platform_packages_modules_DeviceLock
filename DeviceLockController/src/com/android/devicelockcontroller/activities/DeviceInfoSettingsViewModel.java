@@ -25,6 +25,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.android.devicelockcontroller.R;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
 import com.android.devicelockcontroller.storage.SetupParametersClient;
 import com.android.devicelockcontroller.util.LogUtil;
 
@@ -37,30 +38,33 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * ViewModel class which provides data for the {@link DeviceInfoSettingsFragment}.
- */
+/** ViewModel class which provides data for the {@link DeviceInfoSettingsFragment}. */
 public final class DeviceInfoSettingsViewModel extends ViewModel {
 
     private static final String TAG = "DeviceInfoSettingsViewModel";
     private final List<Pair<Integer, Integer>> mPreferenceWithProviderNameKeyTitlePairs =
-            new ArrayList<>(Arrays.asList(
-                    new Pair<>(
-                            R.string.settings_credit_provider_capabilities_category_preference_key,
-                            R.string.settings_credit_provider_capabilities_category),
-                    new Pair<>(R.string.settings_allowlisted_apps_preference_key,
-                            R.string.settings_allowlisted_apps),
-                    new Pair<>(R.string.settings_restrictions_removed_preference_key,
-                            R.string.settings_restrictions_removed),
-                    new Pair<>(R.string.settings_uninstall_kiosk_app_preference_key,
-                            R.string.settings_uninstall_kiosk_app)));
+            new ArrayList<>(
+                    Arrays.asList(
+                            new Pair<>(
+                                    R.string
+                                            .settings_credit_provider_capabilities_category_preference_key,
+                                    R.string.settings_credit_provider_capabilities_category),
+                            new Pair<>(
+                                    R.string.settings_allowlisted_apps_preference_key,
+                                    R.string.settings_allowlisted_apps),
+                            new Pair<>(
+                                    R.string.settings_restrictions_removed_preference_key,
+                                    R.string.settings_restrictions_removed),
+                            new Pair<>(
+                                    R.string.settings_uninstall_kiosk_app_preference_key,
+                                    R.string.settings_uninstall_kiosk_app)));
 
     private String mSupportUrl;
     private final MutableLiveData<String> mProviderNameLiveData = new MutableLiveData<>();
     private final MutableLiveData<Boolean> mInstallFromUnknownSourcesDisallowedLiveData =
             new MutableLiveData<>();
 
-    public DeviceInfoSettingsViewModel() {
+    public DeviceInfoSettingsViewModel(StringResolverUtils stringResolver) {
 
         SetupParametersClient setupParametersClient = SetupParametersClient.getInstance();
         ListenableFuture<Integer> getProvisioningTypeFuture =
@@ -70,7 +74,8 @@ public final class DeviceInfoSettingsViewModel extends ViewModel {
         ListenableFuture<Boolean> isInstallFromUnknownSourcesDisallowedFuture =
                 setupParametersClient.isInstallingFromUnknownSourcesDisallowed();
         ListenableFuture<String> getSupportUrlFuture = setupParametersClient.getSupportUrl();
-        Futures.addCallback(isInstallFromUnknownSourcesDisallowedFuture,
+        Futures.addCallback(
+                isInstallFromUnknownSourcesDisallowedFuture,
                 new FutureCallback<>() {
                     @Override
                     public void onSuccess(Boolean result) {
@@ -79,41 +84,51 @@ public final class DeviceInfoSettingsViewModel extends ViewModel {
 
                     @Override
                     public void onFailure(Throwable t) {
-                        LogUtil.e(TAG,
+                        LogUtil.e(
+                                TAG,
                                 "Failed to get isInstallingFromUnknownSourcesDisallowed from "
                                         + "setup parameters",
                                 t);
                     }
-                }, MoreExecutors.directExecutor());
+                },
+                MoreExecutors.directExecutor());
 
         Futures.addCallback(
-                Futures.whenAllSucceed(getProvisioningTypeFuture, getKioskAppProviderNameFuture,
+                Futures.whenAllSucceed(
+                                getProvisioningTypeFuture,
+                                getKioskAppProviderNameFuture,
                                 getSupportUrlFuture)
-                        .call(() -> {
-                            Integer provisioningType = Futures.getDone(
-                                    getProvisioningTypeFuture);
-                            switch (provisioningType) {
-                                case TYPE_FINANCED:
-                                    mPreferenceWithProviderNameKeyTitlePairs.add(
-                                            new Pair<>(
-                                                    R.string.settings_intro_preference_key,
-                                                    R.string.settings_intro_device_financing));
-                                    break;
-                                case TYPE_SUBSIDY:
-                                    mPreferenceWithProviderNameKeyTitlePairs.add(
-                                            new Pair<>(
-                                                    R.string.settings_intro_preference_key,
-                                                    R.string.settings_intro_device_subsidy));
-                                    break;
-                                default:
-                                    throw new IllegalStateException(
-                                            "Invalid provisioning type");
-                            }
-                            mSupportUrl = Futures.getDone(getSupportUrlFuture);
-                            mProviderNameLiveData.postValue(
-                                    Futures.getDone(getKioskAppProviderNameFuture));
-                            return null;
-                        }, MoreExecutors.directExecutor()),
+                        .call(
+                                () -> {
+                                    Integer provisioningType =
+                                            Futures.getDone(getProvisioningTypeFuture);
+                                    switch (provisioningType) {
+                                        case TYPE_FINANCED:
+                                            mPreferenceWithProviderNameKeyTitlePairs.add(
+                                                    new Pair<>(
+                                                            R.string.settings_intro_preference_key,
+                                                            stringResolver.getString(
+                                                                    R.string
+                                                                            .settings_intro_device_financing)));
+                                            break;
+                                        case TYPE_SUBSIDY:
+                                            mPreferenceWithProviderNameKeyTitlePairs.add(
+                                                    new Pair<>(
+                                                            R.string.settings_intro_preference_key,
+                                                            stringResolver.getString(
+                                                                    R.string
+                                                                            .settings_intro_device_subsidy)));
+                                            break;
+                                        default:
+                                            throw new IllegalStateException(
+                                                    "Invalid provisioning type");
+                                    }
+                                    mSupportUrl = Futures.getDone(getSupportUrlFuture);
+                                    mProviderNameLiveData.postValue(
+                                            Futures.getDone(getKioskAppProviderNameFuture));
+                                    return null;
+                                },
+                                MoreExecutors.directExecutor()),
                 new FutureCallback<Void>() {
                     @Override
                     public void onSuccess(Void result) {
@@ -124,7 +139,8 @@ public final class DeviceInfoSettingsViewModel extends ViewModel {
                     public void onFailure(Throwable t) {
                         LogUtil.e(TAG, "Failed to retrieve setup parameters", t);
                     }
-                }, MoreExecutors.directExecutor());
+                },
+                MoreExecutors.directExecutor());
     }
 
     public MutableLiveData<String> getProviderNameLiveData() {

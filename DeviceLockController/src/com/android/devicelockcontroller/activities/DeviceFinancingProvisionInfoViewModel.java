@@ -20,33 +20,41 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.devicelockcontroller.R;
 import com.android.devicelockcontroller.activities.ProvisionInfo.ProvisionInfoType;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
 
 import java.util.List;
 
-/**
- * This class provides resources and data used for the device financing use case.
- */
+/** This class provides resources and data used for the device financing use case. */
 public class DeviceFinancingProvisionInfoViewModel extends ProvisionInfoViewModel {
 
     private static final int MANDATORY_HEADER_TEXT_ID = R.string.device_provided_by_provider;
     private static final int SUB_HEADER_TEXT_ID = R.string.enroll_your_device_financing_subheader;
+    private final StringResolverUtils mStringResolver;
 
     @VisibleForTesting
-    static final ProvisionInfo[] PROVISION_INFOS = new ProvisionInfo[]{
-            new ProvisionInfo(R.drawable.ic_file_download_24px,
-                    R.string.download_kiosk_app,
+    ProvisionInfo[] buildProvisionInfo() {
+        return new ProvisionInfo[] {
+            new ProvisionInfo(
+                    R.drawable.ic_file_download_24px,
+                    mStringResolver.getString(R.string.download_kiosk_app),
                     ProvisionInfoType.REGULAR),
-            new ProvisionInfo(R.drawable.ic_lock_outline_24px,
-                    R.string.restrict_device_if_missing_payment,
+            new ProvisionInfo(
+                    R.drawable.ic_lock_outline_24px,
+                    mStringResolver.getString(R.string.restrict_device_if_missing_payment),
                     ProvisionInfoType.TERMS_AND_CONDITIONS),
-            new ProvisionInfo(R.drawable.ic_help_24px,
-                    R.string.contact_provider_for_help,
-                    ProvisionInfoType.SUPPORT)};
+            new ProvisionInfo(
+                    R.drawable.ic_help_24px,
+                    mStringResolver.getString(R.string.contact_provider_for_help),
+                    ProvisionInfoType.SUPPORT)
+        };
+    }
 
-    public DeviceFinancingProvisionInfoViewModel() {
-        mMandatoryHeaderTextId = MANDATORY_HEADER_TEXT_ID;
-        mSubHeaderTextId = SUB_HEADER_TEXT_ID;
-        mProvisionInfoList = List.of(PROVISION_INFOS);
+    public DeviceFinancingProvisionInfoViewModel(StringResolverUtils stringResolver) {
+        super();
+        mStringResolver = stringResolver;
+        mMandatoryHeaderTextId = mStringResolver.getString(MANDATORY_HEADER_TEXT_ID);
+        mSubHeaderTextId = mStringResolver.getString(SUB_HEADER_TEXT_ID);
+        mProvisionInfoList = List.of(buildProvisionInfo());
         retrieveData();
     }
 }

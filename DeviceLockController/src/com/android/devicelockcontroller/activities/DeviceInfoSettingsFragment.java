@@ -32,10 +32,9 @@ import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceManager;
 
 import com.android.devicelockcontroller.R;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
 
-/**
- * The screen which provides info about Device Lock in Settings' style.
- */
+/** The screen which provides info about Device Lock in Settings' style. */
 public final class DeviceInfoSettingsFragment extends PreferenceFragmentCompat {
 
     @Override
@@ -47,36 +46,58 @@ public final class DeviceInfoSettingsFragment extends PreferenceFragmentCompat {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        DeviceInfoSettingsViewModel viewModel = new ViewModelProvider(this).get(
-                DeviceInfoSettingsViewModel.class);
+        DeviceInfoSettingsViewModel viewModel =
+                new ViewModelProvider(
+                                this, new DeviceInfoSettingsViewModelFactory(requireContext()))
+                        .get(DeviceInfoSettingsViewModel.class);
         PreferenceManager preferenceManager = getPreferenceManager();
         LifecycleOwner lifecycleOwner = getViewLifecycleOwner();
-        viewModel.getProviderNameLiveData().observe(lifecycleOwner, providerName -> {
-            requireActivity().setTitle(
-                    getString(R.string.device_provided_by_provider, providerName));
+        viewModel
+                .getProviderNameLiveData()
+                .observe(
+                        lifecycleOwner,
+                        providerName -> {
+                            int resolvedTitleId =
+                                    StringResolverUtils.getInstance(requireContext())
+                                            .getString(R.string.device_provided_by_provider);
+                            requireActivity().setTitle(getString(resolvedTitleId, providerName));
 
-            hideIconView(preferenceManager.getPreferenceScreen());
-            for (Pair<Integer, Integer> keyTitlePair :
-                    viewModel.getPreferenceWithProviderNameKeyTitlePairs()) {
-                Preference preference = preferenceManager.findPreference(
-                        getString(keyTitlePair.first));
-                checkNotNull(preference);
-                preference.setTitle(getString(keyTitlePair.second, providerName));
-            }
-            Preference supportUrlPreference = preferenceManager.findPreference(
-                    getString(R.string.settings_contact_provider_preference_key));
-            checkNotNull(supportUrlPreference);
-            supportUrlPreference.setTitle(
-                    String.format(getString(R.string.settings_contact_provider), providerName,
-                            viewModel.getSupportUrl()));
-        });
-        viewModel.getInstallFromUnknownSourcesDisallowedLiveData().observe(lifecycleOwner,
-                disallowed -> {
-                    Preference preference = preferenceManager.findPreference(
-                            getString(R.string.settings_install_apps_preference_key));
-                    checkNotNull(preference);
-                    preference.setVisible(disallowed);
-                });
+                            hideIconView(preferenceManager.getPreferenceScreen());
+                            for (Pair<Integer, Integer> keyTitlePair :
+                                    viewModel.getPreferenceWithProviderNameKeyTitlePairs()) {
+                                Preference preference =
+                                        preferenceManager.findPreference(
+                                                getString(keyTitlePair.first));
+                                checkNotNull(preference);
+                                int resolvedPrefTitleId =
+                                        StringResolverUtils.getInstance(requireContext())
+                                                .getString(keyTitlePair.second);
+                                preference.setTitle(getString(resolvedPrefTitleId, providerName));
+                            }
+                            Preference supportUrlPreference =
+                                    preferenceManager.findPreference(
+                                            getString(
+                                                    R.string
+                                                            .settings_contact_provider_preference_key));
+                            checkNotNull(supportUrlPreference);
+                            supportUrlPreference.setTitle(
+                                    String.format(
+                                            getString(R.string.settings_contact_provider),
+                                            providerName,
+                                            viewModel.getSupportUrl()));
+                        });
+        viewModel
+                .getInstallFromUnknownSourcesDisallowedLiveData()
+                .observe(
+                        lifecycleOwner,
+                        disallowed -> {
+                            Preference preference =
+                                    preferenceManager.findPreference(
+                                            getString(
+                                                    R.string.settings_install_apps_preference_key));
+                            checkNotNull(preference);
+                            preference.setVisible(disallowed);
+                        });
     }
 
     /**

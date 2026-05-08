@@ -17,32 +17,41 @@
 package com.android.devicelockcontroller.activities;
 
 import com.android.devicelockcontroller.R;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
 
 import java.util.List;
 
-/**
- * This class provides resources and data used for the device subsidy use case.
- */
+/** This class provides resources and data used for the device subsidy use case. */
 public final class DeviceSubsidyProvisionInfoViewModel extends ProvisionInfoViewModel {
 
     private static final int MANDATORY_HEADER_TEXT_ID = R.string.subsidy_program_header;
     private static final int SUB_HEADER_TEXT_ID = R.string.enroll_your_device_subsidy_subheader;
 
-    private static final ProvisionInfo[] PROVISION_INFOS = new ProvisionInfo[]{
-            new ProvisionInfo(R.drawable.ic_file_download_24px,
-                    R.string.download_kiosk_app,
-                    ProvisionInfo.ProvisionInfoType.REGULAR),
-            new ProvisionInfo(R.drawable.ic_lock_outline_24px,
-                    R.string.restrict_device_if_dont_make_payment,
-                    ProvisionInfo.ProvisionInfoType.TERMS_AND_CONDITIONS),
-            new ProvisionInfo(R.drawable.ic_help_24px,
-                    R.string.contact_provider_for_help,
-                    ProvisionInfo.ProvisionInfoType.SUPPORT)};
+    private final StringResolverUtils mStringResolver;
 
-    public DeviceSubsidyProvisionInfoViewModel() {
-        mSubHeaderTextId = SUB_HEADER_TEXT_ID;
-        mMandatoryHeaderTextId = MANDATORY_HEADER_TEXT_ID;
-        mProvisionInfoList = List.of(PROVISION_INFOS);
+    ProvisionInfo[] buildProvisionInfo() {
+        return new ProvisionInfo[] {
+            new ProvisionInfo(
+                    R.drawable.ic_file_download_24px,
+                    mStringResolver.getString(R.string.download_kiosk_app),
+                    ProvisionInfo.ProvisionInfoType.REGULAR),
+            new ProvisionInfo(
+                    R.drawable.ic_lock_outline_24px,
+                    mStringResolver.getString(R.string.restrict_device_if_dont_make_payment),
+                    ProvisionInfo.ProvisionInfoType.TERMS_AND_CONDITIONS),
+            new ProvisionInfo(
+                    R.drawable.ic_help_24px,
+                    mStringResolver.getString(R.string.contact_provider_for_help),
+                    ProvisionInfo.ProvisionInfoType.SUPPORT)
+        };
+    }
+
+    public DeviceSubsidyProvisionInfoViewModel(StringResolverUtils stringResolver) {
+        super();
+        mStringResolver = stringResolver;
+        mSubHeaderTextId = mStringResolver.getString(SUB_HEADER_TEXT_ID);
+        mMandatoryHeaderTextId = mStringResolver.getString(MANDATORY_HEADER_TEXT_ID);
+        mProvisionInfoList = List.of(buildProvisionInfo());
         retrieveData();
     }
 }
