@@ -103,21 +103,18 @@ public final class DeviceLockManager {
 
     /**
      * Device not enrolled in any program.
-     * @hide
      */
     @SystemApi
     public static final int ENROLLMENT_TYPE_NONE = 0;
 
     /**
      * Device enrolled in the finance program.
-     * @hide
      */
     @SystemApi
     public static final int ENROLLMENT_TYPE_FINANCE = 1;
 
     /**
      * Device enrolled in the subsidy program.
-     * @hide
      */
     @SystemApi
     public static final int ENROLLMENT_TYPE_SUBSIDY = 2;
@@ -450,8 +447,6 @@ public final class DeviceLockManager {
      * @param executor the {@link Executor} on which to invoke the callback.
      * @param callback returns either the enrollment type or an exception.
      * @throws RuntimeException if there are binder communications errors
-     *
-     * @hide
      */
     @SystemApi
     @RequiresPermission(permission.GET_DEVICE_LOCK_ENROLLMENT_TYPE)
