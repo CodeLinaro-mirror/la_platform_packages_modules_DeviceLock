@@ -41,7 +41,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.HasDefaultViewModelProviderFactory;
+import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.ViewModelProvider.Factory;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.devicelockcontroller.FeatureFlagProvider;
@@ -55,7 +58,8 @@ import com.android.devicelockcontroller.util.LogUtil;
 import java.util.Objects;
 
 /** The screen that provides information about the provision. */
-public final class ProvisionInfoFragment extends Fragment {
+public final class ProvisionInfoFragment extends Fragment
+        implements HasDefaultViewModelProviderFactory {
 
     private static final String TAG = "ProvisionInfoFragment";
     private ActivityResultLauncher<String> mResultLauncher;
@@ -68,6 +72,28 @@ public final class ProvisionInfoFragment extends Fragment {
             @Nullable ViewGroup container,
             @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_provision_info, container, false);
+    }
+
+    @NonNull
+    @Override
+    public ViewModelProvider.Factory getDefaultViewModelProviderFactory() {
+        Context context = requireContext();
+        StringResolverUtils stringResolver = StringResolverUtils.getInstance(context);
+
+        return new ViewModelProvider.Factory() {
+            @NonNull
+            @Override
+            public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
+                if (modelClass.equals(DeviceFinancingProvisionInfoViewModel.class)) {
+                    return (T) new DeviceFinancingProvisionInfoViewModel(stringResolver);
+                } else if (modelClass.equals(DeviceSubsidyProvisionInfoViewModel.class)) {
+                    return (T) new DeviceSubsidyProvisionInfoViewModel(stringResolver);
+                } else if (modelClass.equals(DeviceRecolProvisionInfoViewModel.class)) {
+                    return (T) new DeviceRecolProvisionInfoViewModel(stringResolver);
+                }
+                throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass);
+            }
+        };
     }
 
     @Override
