@@ -32,17 +32,26 @@ import android.widget.TextView;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.android.devicelockcontroller.R;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
+import com.android.devicelockcontroller.shadows.ShadowSetupParametersClient;
+import com.android.devicelockcontroller.storage.CustomProvisioningString;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
 
 
 /**
  * Tests for {@link DevicePolicyGroupViewHolder}
  */
+@Config(shadows = {ShadowSetupParametersClient.class})
 @RunWith(RobolectricTestRunner.class)
 public final class DevicePolicyGroupViewHolderTest {
     private static final int MAX_ITEM_VIEWS = 4;
@@ -168,5 +177,28 @@ public final class DevicePolicyGroupViewHolderTest {
         assertThat(mDevicePolicyItems.getChildAt(1).getVisibility()).isEqualTo(View.VISIBLE);
         assertThat(mDevicePolicyItems.getChildAt(2).getVisibility()).isEqualTo(View.GONE);
         assertThat(mDevicePolicyItems.getChildAt(3).getVisibility()).isEqualTo(View.GONE);
+    }
+
+    @Test
+    public void bind_resolvesCustomStringOverrideForLockedSectionTitle() throws Exception {
+        ShadowSetupParametersClient.reset();
+        Field instance = StringResolverUtils.class.getDeclaredField("sInstance");
+        instance.setAccessible(true);
+        instance.set(null, null);
+        String standardTitleName = mContext.getResources().getResourceEntryName(TITLE_ID);
+        int customTitleId = R.string.getting_device_ready;
+        String customTitleName = mContext.getResources().getResourceEntryName(customTitleId);
+        List<CustomProvisioningString> customStrings = new ArrayList<>();
+        customStrings.add(new CustomProvisioningString(standardTitleName, customTitleName));
+        ShadowSetupParametersClient.setCustomStrings(customStrings);
+
+        int resolvedTitleId = StringResolverUtils.getInstance(mContext).getString(TITLE_ID);
+        DevicePolicyGroup policyGroup = new DevicePolicyGroup.Builder()
+                .setTitleTextId(resolvedTitleId)
+                .addDevicePolicy(DRAWABLE_ID, POLICY_ID)
+                .build();
+        mDevicePolicyGroupViewHolder.bind(policyGroup, MAX_ITEM_VIEWS, TEST_PROVIDER_NAME);
+
+        assertThat(mGroupTitleTextView.getText()).isEqualTo(mContext.getString(customTitleId));
     }
 }

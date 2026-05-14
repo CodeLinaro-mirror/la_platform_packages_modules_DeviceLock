@@ -46,8 +46,7 @@ public final class DeviceInfoSettingsViewModel extends ViewModel {
             new ArrayList<>(
                     Arrays.asList(
                             new Pair<>(
-                                    R.string
-                                            .settings_credit_provider_capabilities_category_preference_key,
+                                    R.string.settings_credit_provider_capabilities_category_preference_key,
                                     R.string.settings_credit_provider_capabilities_category),
                             new Pair<>(
                                     R.string.settings_allowlisted_apps_preference_key,
