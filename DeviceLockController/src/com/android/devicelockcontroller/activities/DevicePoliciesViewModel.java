@@ -22,7 +22,6 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.android.devicelockcontroller.R;
-import com.android.devicelockcontroller.activities.util.StringResolverUtils;
 import com.android.devicelockcontroller.storage.SetupParametersClient;
 import com.android.devicelockcontroller.util.LogUtil;
 
@@ -43,7 +42,7 @@ public final class DevicePoliciesViewModel extends ViewModel {
 
     static final int HEADER_TEXT_ID = R.string.setup_info_title_text;
 
-    private final DevicePolicyGroup mControlPolicyGroup =
+    private static final DevicePolicyGroup CONTROL_POLICY_GROUP =
             new DevicePolicyGroup.Builder()
                     .setTitleTextId(R.string.control_section_title)
                     .addDevicePolicy(R.drawable.ic_lock_outline_24px,
@@ -54,10 +53,32 @@ public final class DevicePoliciesViewModel extends ViewModel {
                             R.string.control_disable_debug_text)
                     .build();
 
-    private final DevicePolicyGroup mLockPolicyGroup;
-    private final DevicePolicyGroup mExposurePolicyGroup;
-    private final List<DevicePolicyGroup> mDevicePolicyGroups;
+    private static final DevicePolicyGroup LOCK_POLICY_GROUP =
+            new DevicePolicyGroup.Builder()
+                    .setTitleTextId(R.string.locked_section_title)
+                    .addDevicePolicy(R.drawable.ic_local_hospital_24px,
+                            R.string.locked_emergency_text)
+                    .addDevicePolicy(R.drawable.ic_phone_callback_outlined_24px,
+                            R.string.locked_phone_usage_text)
+                    .addDevicePolicy(R.drawable.ic_settings_applications_24px,
+                            R.string.locked_settings_usage_text)
+                    .addDevicePolicy(R.drawable.ic_settings_backup_restore_24px,
+                            R.string.locked_backup_and_restore_text)
+                    .build();
 
+    private static final DevicePolicyGroup EXPOSURE_POLICY_GROUP =
+            new DevicePolicyGroup.Builder()
+                    .setTitleTextId(R.string.exposure_section_title)
+                    .addDevicePolicy(R.drawable.ic_delete_24px,
+                            R.string.exposure_install_text)
+                    .addDevicePolicy(R.drawable.ic_lock_open_24px,
+                            R.string.exposure_lock_unlock_text)
+                    .addDevicePolicy(R.drawable.ic_block_24px,
+                            R.string.exposure_disable_dlc_text)
+                    .build();
+
+    private static final List<DevicePolicyGroup> DEVICE_POLICY_GROUPS = Arrays.asList(
+            CONTROL_POLICY_GROUP, LOCK_POLICY_GROUP, EXPOSURE_POLICY_GROUP);
     public static final String TAG = "DevicePoliciesViewModel";
 
     final MutableLiveData<String> mProviderNameLiveData;
@@ -69,34 +90,7 @@ public final class DevicePoliciesViewModel extends ViewModel {
 
     private final MutableLiveData<Boolean> mIsMandatoryLiveData = new MutableLiveData<>();
 
-    public DevicePoliciesViewModel(StringResolverUtils stringResolver) {
-        mLockPolicyGroup =
-                new DevicePolicyGroup.Builder()
-                        .setTitleTextId(stringResolver.getString(R.string.locked_section_title))
-                        .addDevicePolicy(R.drawable.ic_local_hospital_24px,
-                                R.string.locked_emergency_text)
-                        .addDevicePolicy(R.drawable.ic_phone_callback_outlined_24px,
-                                R.string.locked_phone_usage_text)
-                        .addDevicePolicy(R.drawable.ic_settings_applications_24px,
-                                R.string.locked_settings_usage_text)
-                        .addDevicePolicy(R.drawable.ic_settings_backup_restore_24px,
-                                R.string.locked_backup_and_restore_text)
-                        .build();
-
-        mExposurePolicyGroup =
-                new DevicePolicyGroup.Builder()
-                        .setTitleTextId(R.string.exposure_section_title)
-                        .addDevicePolicy(R.drawable.ic_delete_24px,
-                                R.string.exposure_install_text)
-                        .addDevicePolicy(R.drawable.ic_lock_open_24px,
-                                stringResolver.getString(R.string.exposure_lock_unlock_text))
-                        .addDevicePolicy(R.drawable.ic_block_24px,
-                                R.string.exposure_disable_dlc_text)
-                        .build();
-
-        mDevicePolicyGroups = Arrays.asList(
-                mControlPolicyGroup, mLockPolicyGroup, mExposurePolicyGroup);
-
+    public DevicePoliciesViewModel() {
         mProviderNameLiveData = new MutableLiveData<>();
         Futures.addCallback(SetupParametersClient.getInstance().getKioskAppProviderName(),
                 new FutureCallback<>() {
@@ -125,6 +119,6 @@ public final class DevicePoliciesViewModel extends ViewModel {
                 }, MoreExecutors.directExecutor());
         mDevicePolicyGroupListLiveData = new MediatorLiveData<>();
         mDevicePolicyGroupListLiveData.addSource(mProviderNameLiveData,
-                unused -> mDevicePolicyGroupListLiveData.setValue(mDevicePolicyGroups));
+                unused -> mDevicePolicyGroupListLiveData.setValue(DEVICE_POLICY_GROUPS));
     }
 }

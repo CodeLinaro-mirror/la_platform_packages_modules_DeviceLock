@@ -61,8 +61,7 @@ public final class DevicePoliciesFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        DevicePoliciesViewModel viewModel = new ViewModelProvider(this,
-                new DevicePoliciesViewModelFactory(requireContext())).get(
+        DevicePoliciesViewModel viewModel = new ViewModelProvider(this).get(
                 DevicePoliciesViewModel.class);
 
         RecyclerView recyclerView = view.findViewById(R.id.recyclerview_device_policy_group);

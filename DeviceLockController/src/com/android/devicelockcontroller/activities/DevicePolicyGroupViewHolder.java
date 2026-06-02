@@ -24,6 +24,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.devicelockcontroller.R;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
 import com.android.devicelockcontroller.activities.util.UrlUtils;
 
 /**
@@ -36,21 +37,24 @@ final class DevicePolicyGroupViewHolder extends RecyclerView.ViewHolder {
 
     private final TextView mGroupTitleTextView;
     private final ViewGroup mDevicePolicyItems;
+    private final StringResolverUtils mStringResolver;
 
     DevicePolicyGroupViewHolder(View iteView) {
         super(iteView);
         mGroupTitleTextView = iteView.findViewById(R.id.text_view_device_policy_group_title);
         mDevicePolicyItems = iteView.findViewById(R.id.device_policy_items);
+        mStringResolver = StringResolverUtils.getInstance(iteView.getContext());
     }
 
     void bind(DevicePolicyGroup devicePolicyGroup, int maxDevicePolicy, String providerName) {
         Context context = itemView.getContext();
-        mGroupTitleTextView.setText(
-                context.getString(devicePolicyGroup.getGroupTitleTextId(), providerName));
+        int groupTitleTextId = mStringResolver.getString(devicePolicyGroup.getGroupTitleTextId());
+        mGroupTitleTextView.setText(context.getString(groupTitleTextId, providerName));
         for (int i = 0; i < devicePolicyGroup.getDevicePolicyList().size(); ++i) {
             TextView devicePolicyItemView = (TextView) mDevicePolicyItems.getChildAt(i);
             DevicePolicy devicePolicy = devicePolicyGroup.getDevicePolicyList().get(i);
-            String policyText = context.getString(devicePolicy.getTextId(), providerName);
+            int policyTextId = mStringResolver.getString(devicePolicy.getTextId());
+            String policyText = context.getString(policyTextId, providerName);
             UrlUtils.setUrlText(devicePolicyItemView, policyText);
             // Focus is set to false because we want all the views to fall under the parent
             // container when it is focused
