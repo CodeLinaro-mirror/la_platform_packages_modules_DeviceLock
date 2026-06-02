@@ -93,6 +93,12 @@ public final class StringResolverUtils {
                                 if (standardStringResourceName != null
                                         && customStringResourceName != null) {
                                     map.put(standardStringResourceName, customStringResourceName);
+                                    LogUtil.d(
+                                            TAG,
+                                            "Added custom string mapping: "
+                                                    + standardStringResourceName
+                                                    + " -> "
+                                                    + customStringResourceName);
                                 } else {
                                     LogUtil.w(
                                             TAG,
@@ -154,7 +160,7 @@ public final class StringResolverUtils {
                     LogUtil.w(
                             TAG,
                             "NOT FOUND: "
-                                    + customResourceId
+                                    + customResourceName
                                     + " in package "
                                     + packageName
                                     + " despite being in map.");
