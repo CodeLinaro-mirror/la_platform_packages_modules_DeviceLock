@@ -119,6 +119,12 @@
     <string name="subsidy_program_header">You\'re on <xliff:g id="provider name">%1$s</xliff:g>\'s subsidy program</string>
     <!-- Screen header text explaining that the device will be enrolled into a device financing / subsidy program. [CHAR_LIMIT=40] -->
     <string name="device_enrollment_header_text">Device enrollment</string>
+    <!-- Body text describing the financing program the device is being enrolled in. [CHAR_LIMIT=NONE] -->
+    <string name="enroll_your_device_desc_financing"></string>
+    <!-- Body text describing the subsidy program the device is being enrolled in. [CHAR_LIMIT=NONE] -->
+    <string name="enroll_your_device_desc_subsidy"></string>
+    <!-- Body text describing the recollateralization program the device is being enrolled in. [CHAR_LIMIT=NONE] -->
+    <string name="enroll_your_device_desc_recol"></string>
     <!-- Body text explaining that the device will be enrolled into a device financing program in 30 days. [CHAR_LIMIT=NONE] -->
     <string name="device_financing_enrollment_body_text">Your device will be enrolled in <xliff:g id="provider name">%1$s</xliff:g>\'s finance program within 30 days</string>
     <!-- Body text explaining that the device will be enrolled into a device subsidy program in 30 days. [CHAR_LIMIT=NONE] -->

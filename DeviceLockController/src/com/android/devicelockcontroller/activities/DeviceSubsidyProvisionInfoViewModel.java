@@ -26,6 +26,7 @@ public final class DeviceSubsidyProvisionInfoViewModel extends ProvisionInfoView
 
     private static final int MANDATORY_HEADER_TEXT_ID = R.string.subsidy_program_header;
     private static final int SUB_HEADER_TEXT_ID = R.string.enroll_your_device_subsidy_subheader;
+    private static final int DESCRIPTION_TEXT_ID = R.string.enroll_your_device_desc_subsidy;
 
     private final StringResolverUtils mStringResolver;
 
@@ -50,6 +51,7 @@ public final class DeviceSubsidyProvisionInfoViewModel extends ProvisionInfoView
         super();
         mStringResolver = stringResolver;
         mSubHeaderTextId = mStringResolver.getString(SUB_HEADER_TEXT_ID);
+        mDescriptionTextId = mStringResolver.getString(DESCRIPTION_TEXT_ID);
         mMandatoryHeaderTextId = mStringResolver.getString(MANDATORY_HEADER_TEXT_ID);
         mProvisionInfoList = List.of(buildProvisionInfo());
         retrieveData();

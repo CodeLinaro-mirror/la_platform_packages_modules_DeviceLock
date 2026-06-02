@@ -28,6 +28,7 @@ import java.util.List;
 public class DeviceRecolProvisionInfoViewModel extends ProvisionInfoViewModel {
     private static final int MANDATORY_HEADER_TEXT_ID = R.string.device_used_as_collateral;
     private static final int SUB_HEADER_TEXT_ID = R.string.enroll_your_device_recol_subheader;
+    private static final int DESCRIPTION_TEXT_ID = R.string.enroll_your_device_desc_recol;
 
     private final StringResolverUtils mStringResolver;
 
@@ -54,6 +55,7 @@ public class DeviceRecolProvisionInfoViewModel extends ProvisionInfoViewModel {
         mStringResolver = stringResolver;
         mMandatoryHeaderTextId = mStringResolver.getString(MANDATORY_HEADER_TEXT_ID);
         mSubHeaderTextId = mStringResolver.getString(SUB_HEADER_TEXT_ID);
+        mDescriptionTextId = mStringResolver.getString(DESCRIPTION_TEXT_ID);
         mProvisionInfoList = List.of(buildProvisionInfo());
         retrieveData();
     }

@@ -29,6 +29,7 @@ public class DeviceFinancingProvisionInfoViewModel extends ProvisionInfoViewMode
 
     private static final int MANDATORY_HEADER_TEXT_ID = R.string.device_provided_by_provider;
     private static final int SUB_HEADER_TEXT_ID = R.string.enroll_your_device_financing_subheader;
+    private static final int DESCRIPTION_TEXT_ID = R.string.enroll_your_device_desc_financing;
     private final StringResolverUtils mStringResolver;
 
     @VisibleForTesting
@@ -54,6 +55,7 @@ public class DeviceFinancingProvisionInfoViewModel extends ProvisionInfoViewMode
         mStringResolver = stringResolver;
         mMandatoryHeaderTextId = mStringResolver.getString(MANDATORY_HEADER_TEXT_ID);
         mSubHeaderTextId = mStringResolver.getString(SUB_HEADER_TEXT_ID);
+        mDescriptionTextId = mStringResolver.getString(DESCRIPTION_TEXT_ID);
         mProvisionInfoList = List.of(buildProvisionInfo());
         retrieveData();
     }

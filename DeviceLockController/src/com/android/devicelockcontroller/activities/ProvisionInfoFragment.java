@@ -165,6 +165,27 @@ public final class ProvisionInfoFragment extends Fragment
                         subheaderTextView.setText(getString(resolvedSubHeaderId, pair.second));
                     }
                 });
+        TextView descriptionTextView = view.findViewById(R.id.description_text);
+        if (descriptionTextView == null) {
+            LogUtil.e(TAG, "Could not find description TextView, should not reach here.");
+            return;
+        }
+        viewModel.mDescriptionTextLiveData.observe(
+                getViewLifecycleOwner(),
+                pair -> {
+                    if (pair.first > 0 && !TextUtils.isEmpty(pair.second)) {
+                        int resolvedDescriptionId =
+                                StringResolverUtils.getInstance(requireContext())
+                                        .getString(pair.first);
+                        String description = getString(resolvedDescriptionId, pair.second);
+                        if (TextUtils.isEmpty(description)) {
+                            descriptionTextView.setVisibility(View.GONE);
+                        } else {
+                            descriptionTextView.setVisibility(View.VISIBLE);
+                            descriptionTextView.setText(description);
+                        }
+                    }
+                });
         Button next = view.findViewById(R.id.button_next);
         checkNotNull(next);
         Context context = requireContext().getApplicationContext();
