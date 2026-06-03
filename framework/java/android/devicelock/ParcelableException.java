@@ -16,15 +16,15 @@
 
 package android.devicelock;
 
+import android.annotation.Hide;
 import android.os.Parcel;
 import android.os.Parcelable;
 
 /**
  * Wrapper class for transporting exceptions, similar to android.os.ParcelableException that is
  * hidden and cannot be used by device lock.
- *
- * @hide
  */
+@Hide
 public final class ParcelableException extends Exception implements Parcelable {
     public ParcelableException(Exception t) {
         super(t);

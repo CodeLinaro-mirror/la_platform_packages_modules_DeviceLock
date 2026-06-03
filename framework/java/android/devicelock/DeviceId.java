@@ -19,6 +19,7 @@ package android.devicelock;
 import static com.android.devicelock.flags.Flags.FLAG_DEVICE_ID_TYPE_SERIAL;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 
@@ -32,7 +33,8 @@ import java.lang.annotation.RetentionPolicy;
  * identifiers are IMEI, MEID and the Device Serial Number.
  */
 public final class DeviceId {
-    /** @hide */
+
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(prefix = "DEVICE_ID_TYPE_", value = {
         DEVICE_ID_TYPE_IMEI,

@@ -23,6 +23,7 @@ import static com.android.devicelock.flags.Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHE
 import android.Manifest.permission;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.RequiresFeature;
@@ -64,7 +65,7 @@ public final class DeviceLockManager {
     private static final String TAG = "DeviceLockManager";
     private final IDeviceLockService mService;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(prefix = "DEVICE_LOCK_ROLE_", value = {
         DEVICE_LOCK_ROLE_FINANCING,
@@ -91,7 +92,7 @@ public final class DeviceLockManager {
     public static final String EXTRA_DEVICE_LOCK_VERSION =
             "android.devicelock.extra.DEVICE_LOCK_VERSION";
 
-    /** @hide */
+    @Hide
     @Target(ElementType.TYPE_USE)
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(prefix = "ENROLLMENT_TYPE_", value = {
@@ -119,9 +120,7 @@ public final class DeviceLockManager {
     @SystemApi
     public static final int ENROLLMENT_TYPE_SUBSIDY = 2;
 
-    /**
-     * @hide
-     */
+    @Hide
     public DeviceLockManager(Context context, IDeviceLockService service) {
         mService = service;
     }
@@ -130,9 +129,8 @@ public final class DeviceLockManager {
      * Return the underlying service interface.
      * This is used to implement private APIs between the Device Lock Controller and the
      * Device Lock System Service.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public IDeviceLockService getService() {
         return mService;
