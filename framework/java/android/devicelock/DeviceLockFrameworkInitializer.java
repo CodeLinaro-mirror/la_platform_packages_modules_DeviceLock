@@ -21,8 +21,6 @@ import android.content.Context;
 
 /**
  * Class holding initialization code for the Device Lock module.
- *
- * @hide
  */
 @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
 public final class DeviceLockFrameworkInitializer {

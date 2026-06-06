@@ -77,6 +77,8 @@
     <string name="footer_notice_content_description">The management capabilities in the financed device section of Security settings don\'t apply to this device.</string>
     <!-- Text explaining that this device is provided by the device provider. [CHAR_LIMIT=80] -->
     <string name="device_provided_by_provider">This device is provided by <xliff:g id="provider name">%1$s</xliff:g></string>
+    <!-- Text Alternative custom string explaining that this device is provided by the device provider. [CHAR_LIMIT=80] -->
+    <string name="device_prepaid_by_provider">You are using a <xliff:g id="provider name">%1$s</xliff:g> Prepaid locked device</string>
     <!-- Text explaining that the device is being setup as collateral for a loan by the provider. [CHAR_LIMIT=NONE] -->
     <string name="device_used_as_collateral">This device is being set up as collateral for a loan by <xliff:g id="provider name">%1$s</xliff:g></string>
     <!-- Text explaining the kiosk app will be downloaded and installed. [CHAR_LIMIT=NONE] -->
@@ -117,6 +119,12 @@
     <string name="subsidy_program_header">You\'re on <xliff:g id="provider name">%1$s</xliff:g>\'s subsidy program</string>
     <!-- Screen header text explaining that the device will be enrolled into a device financing / subsidy program. [CHAR_LIMIT=40] -->
     <string name="device_enrollment_header_text">Device enrollment</string>
+    <!-- Body text describing the financing program the device is being enrolled in. [CHAR_LIMIT=NONE] -->
+    <string name="enroll_your_device_desc_financing"></string>
+    <!-- Body text describing the subsidy program the device is being enrolled in. [CHAR_LIMIT=NONE] -->
+    <string name="enroll_your_device_desc_subsidy"></string>
+    <!-- Body text describing the recollateralization program the device is being enrolled in. [CHAR_LIMIT=NONE] -->
+    <string name="enroll_your_device_desc_recol"></string>
     <!-- Body text explaining that the device will be enrolled into a device financing program in 30 days. [CHAR_LIMIT=NONE] -->
     <string name="device_financing_enrollment_body_text">Your device will be enrolled in <xliff:g id="provider name">%1$s</xliff:g>\'s finance program within 30 days</string>
     <!-- Body text explaining that the device will be enrolled into a device subsidy program in 30 days. [CHAR_LIMIT=NONE] -->

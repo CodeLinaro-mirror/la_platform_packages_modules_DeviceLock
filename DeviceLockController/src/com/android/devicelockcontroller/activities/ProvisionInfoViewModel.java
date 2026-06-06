@@ -44,11 +44,13 @@ public abstract class ProvisionInfoViewModel extends ViewModel {
     static final int HEADER_TEXT_ID = R.string.enroll_your_device_header;
     int mMandatoryHeaderTextId;
     int mSubHeaderTextId;
+    int mDescriptionTextId;
     List<ProvisionInfo> mProvisionInfoList;
     final MutableLiveData<Boolean> mIsMandatoryLiveData = new MutableLiveData<>();
     final MutableLiveData<Boolean> mIsProvisionForcedLiveData = new MutableLiveData<>();
     final MutableLiveData<Pair<Integer, String>> mHeaderTextLiveData = new MutableLiveData<>();
     final MutableLiveData<Pair<Integer, String>> mSubHeaderTextLiveData = new MutableLiveData<>();
+    final MutableLiveData<Pair<Integer, String>> mDescriptionTextLiveData = new MutableLiveData<>();
     final MutableLiveData<List<ProvisionInfo>> mProvisionInfoListLiveData = new MutableLiveData<>();
 
     void retrieveData() {
@@ -91,6 +93,8 @@ public abstract class ProvisionInfoViewModel extends ViewModel {
                     mSubHeaderTextLiveData.postValue(
                             new Pair<>(isMandatory ? 0 : mSubHeaderTextId,
                                     providerName));
+                    mDescriptionTextLiveData.postValue(
+                            new Pair<>(mDescriptionTextId, providerName));
                     mIsProvisionForcedLiveData.postValue(Futures.getDone(isProvisionForcedFuture));
                     return null;
                 }, MoreExecutors.directExecutor());

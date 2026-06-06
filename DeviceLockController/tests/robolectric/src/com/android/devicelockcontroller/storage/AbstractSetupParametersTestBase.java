@@ -17,6 +17,7 @@
 package com.android.devicelockcontroller.storage;
 
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_ALLOW_DEBUGGING;
+import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_CUSTOM_PROVISIONING_STRINGS;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_DISALLOW_INSTALLING_FROM_UNKNOWN_SOURCES;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_KIOSK_ALLOWLIST;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_KIOSK_APP_PROVIDER_NAME;
@@ -50,6 +51,8 @@ abstract class AbstractSetupParametersTestBase {
     protected static final String TERMS_AND_CONDITIONS_URL = "https://www.example.com/terms";
     protected static final String SUPPORT_URL = "https://www.example.com/support";
     protected static final String KIOSK_APP_PROVIDER_NAME = "test name";
+    protected static final String CUSTOM_PROVISIONING_STRING_1 = "custom provisioning string 1";
+    protected static final String CUSTOM_PROVISIONING_STRING_2 = "custom provisioning string 2";
 
     protected static Bundle createParamsBundle() {
         final Bundle bundle = new Bundle();
@@ -70,6 +73,11 @@ abstract class AbstractSetupParametersTestBase {
                 DISALLOW_INSTALLING_FROM_UNKNOWN_SOURCES);
         bundle.putString(EXTRA_TERMS_AND_CONDITIONS_URL, TERMS_AND_CONDITIONS_URL);
         bundle.putString(EXTRA_SUPPORT_URL, SUPPORT_URL);
+        final ArrayList<String> actualCustomProvisioningStrings = new ArrayList<>();
+        actualCustomProvisioningStrings.add(CUSTOM_PROVISIONING_STRING_1);
+        actualCustomProvisioningStrings.add(CUSTOM_PROVISIONING_STRING_2);
+        bundle.putStringArrayList(EXTRA_CUSTOM_PROVISIONING_STRINGS,
+                actualCustomProvisioningStrings);
         return bundle;
     }
 

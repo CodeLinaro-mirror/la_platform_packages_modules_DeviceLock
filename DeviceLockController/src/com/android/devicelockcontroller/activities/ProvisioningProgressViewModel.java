@@ -123,10 +123,11 @@ public final class ProvisioningProgressViewModel extends AndroidViewModel implem
 
         mIsRecolFailed = Transformations.map(workInfos, infoList -> {
             if (infoList == null || infoList.isEmpty()) {
+                LogUtil.d(TAG, "No work info found");
                 return false;
             }
 
-            WorkInfo workInfo = infoList.getFirst();
+            WorkInfo workInfo = infoList.get(0);
 
             if (workInfo != null && workInfo.getState() == WorkInfo.State.SUCCEEDED) {
                 Data outputData = workInfo.getOutputData();
@@ -135,6 +136,7 @@ public final class ProvisioningProgressViewModel extends AndroidViewModel implem
             }
 
             // If not succeeded or still running, return false.
+            LogUtil.d(TAG, "Work info is not succeeded or still running");
             return false;
         });
 

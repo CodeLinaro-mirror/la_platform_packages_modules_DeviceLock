@@ -86,7 +86,10 @@ java_library {
 
 java_library {
     name: "devicelockcontroller-grpc-interface-lib",
-    srcs: ["src/com/android/devicelockcontroller/provision/grpc/**/*.java"],
+    srcs: [
+        "src/com/android/devicelockcontroller/provision/grpc/**/*.java",
+        "src/com/android/devicelockcontroller/storage/CustomProvisioningString.java",
+    ],
     sdk_version: "module_current",
     min_sdk_version: "UpsideDownCake",
     apex_available: ["com.android.devicelock"],
@@ -151,6 +154,7 @@ android_library {
         "modules-utils-expresslog",
         "devicelockcontroller-proto-lite",
         "framework-connectivity.stubs.module_lib",
+        "framework-telecom.stubs.module_lib",
     ],
     static_libs: [
         "androidx.annotation_annotation",
@@ -176,6 +180,9 @@ android_library {
         "//packages/modules/DeviceLock:__subpackages__",
         "//vendor:__subpackages__",
     ],
+    lint: {
+        baseline_filename: "lint-baseline.xml",
+    },
 }
 
 android_app {
@@ -185,6 +192,7 @@ android_app {
     updatable: true,
     privileged: true,
     privapp_allowlist: ":privapp_allowlist_com.android.devicelockcontroller.xml",
+    preinstall_allowlist: ":preinstalled-packages-com.android.devicelockcontroller.xml",
     certificate: "platform",
     rename_resources_package: false,
 
@@ -212,6 +220,7 @@ android_app {
     updatable: true,
     privileged: true,
     privapp_allowlist: ":privapp_allowlist_com.android.devicelockcontroller.xml",
+    preinstall_allowlist: ":preinstalled-packages-com.android.devicelockcontroller.xml",
     certificate: "platform",
     rename_resources_package: false,
 
@@ -229,5 +238,12 @@ android_app {
     apex_available: [
         "//apex_available:platform",
         "com.android.devicelock",
+    ],
+}
+
+filegroup {
+    name: "preinstalled-packages-com.android.devicelockcontroller.xml",
+    srcs: [
+        "sysconfig/preinstalled-packages-com.android.devicelockcontroller.xml",
     ],
 }

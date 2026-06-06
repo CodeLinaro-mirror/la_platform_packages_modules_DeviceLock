@@ -54,7 +54,8 @@ public final class ProvisioningConfigurationTest {
                 /* kioskAppEnableEnableNotifications= */ true,
                 /* disallowInstallingFromUnknownSources= */ false,
                 /* termsAndConditionsUrl= */ "test_terms_and_configurations_url",
-                /* supportUrl= */ "test_support_url"
+                /* supportUrl= */ "test_support_url",
+                /* customProvisioningStrings= */ List.of("standard1-custom1", "standard2-custom2")
         );
     }
 }

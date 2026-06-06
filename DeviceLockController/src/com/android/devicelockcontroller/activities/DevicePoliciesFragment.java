@@ -42,7 +42,7 @@ import com.android.devicelockcontroller.policy.ProvisionHelper;
 import com.android.devicelockcontroller.policy.ProvisionHelperImpl;
 
 /**
- * A screen which lists the polies enforced on the device by the device provider.
+ * A screen which lists the policies enforced on the device by the device provider.
  */
 public final class DevicePoliciesFragment extends Fragment {
 

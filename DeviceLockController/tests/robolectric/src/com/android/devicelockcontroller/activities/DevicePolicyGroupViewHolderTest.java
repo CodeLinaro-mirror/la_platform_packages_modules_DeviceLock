@@ -32,17 +32,29 @@ import android.widget.TextView;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.android.devicelockcontroller.R;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
+import com.android.devicelockcontroller.shadows.ShadowSetupParametersClient;
+import com.android.devicelockcontroller.storage.CustomProvisioningString;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
 
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Tests for {@link DevicePolicyGroupViewHolder}
  */
+@Config(shadows = {ShadowSetupParametersClient.class})
 @RunWith(RobolectricTestRunner.class)
 public final class DevicePolicyGroupViewHolderTest {
     private static final int MAX_ITEM_VIEWS = 4;
@@ -59,8 +71,12 @@ public final class DevicePolicyGroupViewHolderTest {
     private ViewGroup mDevicePolicyItems;
 
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
         mContext = ApplicationProvider.getApplicationContext();
+
+        // Reset shadow state and singleton instance
+        ShadowSetupParametersClient.reset();
+        resetStringResolverSingleton();
 
         View itemView = LayoutInflater.from(mContext).inflate(
                 R.layout.item_device_policy_group, /* root= */ null);
@@ -72,6 +88,12 @@ public final class DevicePolicyGroupViewHolderTest {
                     R.layout.item_device_policy, mDevicePolicyItems, false);
             mDevicePolicyItems.addView(devicePolicyItemView);
         }
+    }
+
+    private void resetStringResolverSingleton() throws Exception {
+        Field instance = StringResolverUtils.class.getDeclaredField("sInstance");
+        instance.setAccessible(true);
+        instance.set(null, null);
     }
 
     @Test
@@ -169,4 +191,54 @@ public final class DevicePolicyGroupViewHolderTest {
         assertThat(mDevicePolicyItems.getChildAt(2).getVisibility()).isEqualTo(View.GONE);
         assertThat(mDevicePolicyItems.getChildAt(3).getVisibility()).isEqualTo(View.GONE);
     }
+
+    @Test
+    public void bind_bindsCustomString_whenMappingExistsForGroupTitle() throws Exception {
+        resetStringResolverSingleton();
+        String standardResourceName = mContext.getResources().getResourceEntryName(TITLE_ID);
+        int expectedCustomStringResourceId = R.string.device_provided_by_provider;
+        String customStringResourceName = mContext.getResources().getResourceEntryName(
+                expectedCustomStringResourceId);
+        List<CustomProvisioningString> customStrings = new ArrayList<>();
+        customStrings.add(
+                new CustomProvisioningString(standardResourceName, customStringResourceName));
+        ShadowSetupParametersClient.setCustomStrings(customStrings);
+        // Re-instantiate StringResolverUtils so it fetches new custom strings
+        StringResolverUtils.getInstance(mContext);
+        DevicePolicyGroup policyGroup = new DevicePolicyGroup.Builder()
+                .setTitleTextId(TITLE_ID)
+                .addDevicePolicy(DRAWABLE_ID, POLICY_ID)
+                .build();
+
+        mDevicePolicyGroupViewHolder.bind(policyGroup, MAX_ITEM_VIEWS, TEST_PROVIDER_NAME);
+
+        assertThat(mGroupTitleTextView.getText()).isEqualTo(
+                mContext.getString(expectedCustomStringResourceId, TEST_PROVIDER_NAME));
+    }
+
+    @Test
+    public void bind_bindsCustomString_whenMappingExistsForDevicePolicy() throws Exception {
+        resetStringResolverSingleton();
+        String standardResourceName = mContext.getResources().getResourceEntryName(POLICY_ID);
+        int expectedCustomStringResourceId = R.string.locked_settings_usage_text;
+        String customStringResourceName = mContext.getResources().getResourceEntryName(
+                expectedCustomStringResourceId);
+        List<CustomProvisioningString> customStrings = new ArrayList<>();
+        customStrings.add(
+                new CustomProvisioningString(standardResourceName, customStringResourceName));
+        ShadowSetupParametersClient.setCustomStrings(customStrings);
+        // Re-instantiate StringResolverUtils so it fetches new custom strings
+        StringResolverUtils.getInstance(mContext);
+        DevicePolicyGroup policyGroup = new DevicePolicyGroup.Builder()
+                .setTitleTextId(TITLE_ID)
+                .addDevicePolicy(DRAWABLE_ID, POLICY_ID)
+                .build();
+
+        mDevicePolicyGroupViewHolder.bind(policyGroup, MAX_ITEM_VIEWS, TEST_PROVIDER_NAME);
+
+        TextView childOne = (TextView) mDevicePolicyItems.getChildAt(0);
+        assertThat(childOne.getText()).isEqualTo(
+                mContext.getString(expectedCustomStringResourceId, TEST_PROVIDER_NAME));
+    }
 }
+

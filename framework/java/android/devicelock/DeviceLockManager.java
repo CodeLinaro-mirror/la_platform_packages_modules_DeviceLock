@@ -18,12 +18,12 @@ package android.devicelock;
 
 import static com.android.devicelock.flags.Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS;
 import static com.android.devicelock.flags.Flags.FLAG_EXTRA_DEVICE_LOCK_VERSION;
-import static com.android.devicelock.flags.Flags.FLAG_GET_ENROLLMENT_TYPE;
 import static com.android.devicelock.flags.Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED;
 
 import android.Manifest.permission;
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.RequiresFeature;
@@ -65,7 +65,7 @@ public final class DeviceLockManager {
     private static final String TAG = "DeviceLockManager";
     private final IDeviceLockService mService;
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(prefix = "DEVICE_LOCK_ROLE_", value = {
         DEVICE_LOCK_ROLE_FINANCING,
@@ -92,7 +92,7 @@ public final class DeviceLockManager {
     public static final String EXTRA_DEVICE_LOCK_VERSION =
             "android.devicelock.extra.DEVICE_LOCK_VERSION";
 
-    /** @hide */
+    @Hide
     @Target(ElementType.TYPE_USE)
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(prefix = "ENROLLMENT_TYPE_", value = {
@@ -104,31 +104,23 @@ public final class DeviceLockManager {
 
     /**
      * Device not enrolled in any program.
-     * @hide
      */
     @SystemApi
-    @FlaggedApi(FLAG_GET_ENROLLMENT_TYPE)
     public static final int ENROLLMENT_TYPE_NONE = 0;
 
     /**
      * Device enrolled in the finance program.
-     * @hide
      */
     @SystemApi
-    @FlaggedApi(FLAG_GET_ENROLLMENT_TYPE)
     public static final int ENROLLMENT_TYPE_FINANCE = 1;
 
     /**
      * Device enrolled in the subsidy program.
-     * @hide
      */
     @SystemApi
-    @FlaggedApi(FLAG_GET_ENROLLMENT_TYPE)
     public static final int ENROLLMENT_TYPE_SUBSIDY = 2;
 
-    /**
-     * @hide
-     */
+    @Hide
     public DeviceLockManager(Context context, IDeviceLockService service) {
         mService = service;
     }
@@ -137,9 +129,8 @@ public final class DeviceLockManager {
      * Return the underlying service interface.
      * This is used to implement private APIs between the Device Lock Controller and the
      * Device Lock System Service.
-     *
-     * @hide
      */
+    @Hide
     @NonNull
     public IDeviceLockService getService() {
         return mService;
@@ -454,11 +445,8 @@ public final class DeviceLockManager {
      * @param executor the {@link Executor} on which to invoke the callback.
      * @param callback returns either the enrollment type or an exception.
      * @throws RuntimeException if there are binder communications errors
-     *
-     * @hide
      */
     @SystemApi
-    @FlaggedApi(FLAG_GET_ENROLLMENT_TYPE)
     @RequiresPermission(permission.GET_DEVICE_LOCK_ENROLLMENT_TYPE)
     public void getEnrollmentType(
             @NonNull @CallbackExecutor Executor executor,

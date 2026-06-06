@@ -18,7 +18,6 @@ package com.android.devicelockcontroller.activities;
 
 import static com.android.devicelockcontroller.common.DeviceLockConstants.MANDATORY_PROVISION_DEVICE_RESET_COUNTDOWN_MINUTE;
 import static com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionEvent.PROVISION_FAILURE;
-import static com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionEvent.PROVISION_RETRY;
 import static com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionState.PROVISION_FAILED;
 
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -43,6 +42,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.work.WorkManager;
 
 import com.android.devicelockcontroller.R;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
 import com.android.devicelockcontroller.activities.util.UrlUtils;
 import com.android.devicelockcontroller.policy.PolicyObjectsProvider;
 import com.android.devicelockcontroller.policy.ProvisionHelper;
@@ -50,17 +50,18 @@ import com.android.devicelockcontroller.policy.ProvisionHelperImpl;
 import com.android.devicelockcontroller.policy.ProvisionStateController;
 import com.android.devicelockcontroller.provision.worker.ReportDeviceProvisionStateWorker;
 import com.android.devicelockcontroller.provision.worker.ReviewDeviceProvisionStateWorker;
+import com.android.devicelockcontroller.schedule.DeviceLockControllerScheduler;
+import com.android.devicelockcontroller.schedule.DeviceLockControllerSchedulerProvider;
 import com.android.devicelockcontroller.util.LogUtil;
 
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
-/**
- * A screen which always displays a progress bar.
- */
+/** A screen which always displays a progress bar. */
 public final class ProgressFragment extends Fragment {
 
     private static final String TAG = ProgressFragment.class.getSimpleName();
@@ -105,136 +106,210 @@ public final class ProgressFragment extends Fragment {
 
         ProvisioningProgressViewModel provisioningProgressViewModel =
                 new ViewModelProvider(requireActivity()).get(ProvisioningProgressViewModel.class);
-        provisioningProgressViewModel.getProvisioningProgressLiveData().observe(
-                getViewLifecycleOwner(), provisioningProgress -> {
-                    if (provisioningProgress.mIconId != 0) {
-                        headerIconImageView.setImageResource(provisioningProgress.mIconId);
-                    }
-                    Context context = requireContext();
-                    if (provisioningProgress.mHeaderId != 0) {
-                        headerTextView.setText(
-                                context.getString(provisioningProgress.mHeaderId,
-                                        provisioningProgressViewModel
-                                                .mProviderNameLiveData.getValue()));
-                    }
-                    if (provisioningProgress.mSubheaderId != 0) {
-                        UrlUtils.setUrlText(subheaderTextView,
-                                context.getString(provisioningProgress.mSubheaderId,
-                                        provisioningProgressViewModel
-                                                .mProviderNameLiveData
-                                                .getValue(),
-                                        provisioningProgressViewModel
-                                                .mSupportUrlLiveData
-                                                .getValue()));
-                    }
-                    if (provisioningProgress.mProgressBarVisible) {
-                        progressBar.setVisibility(View.VISIBLE);
-                    } else {
-                        progressBar.setVisibility(View.GONE);
-                    }
-                    if (provisioningProgress.mBottomViewVisible) {
-                        bottomView.setVisibility(View.VISIBLE);
-                        Button retryButton = bottomView.findViewById(R.id.button_retry);
-                        checkNotNull(retryButton);
-                        Button exitButton = bottomView.findViewById(R.id.button_exit);
-                        checkNotNull(exitButton);
+        provisioningProgressViewModel
+                .getProvisioningProgressLiveData()
+                .observe(
+                        getViewLifecycleOwner(),
+                        provisioningProgress -> {
+                            if (provisioningProgress.mIconId != 0) {
+                                headerIconImageView.setImageResource(provisioningProgress.mIconId);
+                            }
+                            Context context = requireContext();
+                            if (provisioningProgress.mHeaderId != 0) {
+                                int resolvedHeaderId =
+                                        StringResolverUtils.getInstance(context)
+                                                .getString(provisioningProgress.mHeaderId);
+                                headerTextView.setText(
+                                        context.getString(
+                                                resolvedHeaderId,
+                                                provisioningProgressViewModel.mProviderNameLiveData
+                                                        .getValue()));
+                            }
+                            if (provisioningProgress.mSubheaderId != 0) {
+                                int resolvedSubHeaderId =
+                                        StringResolverUtils.getInstance(context)
+                                                .getString(provisioningProgress.mSubheaderId);
+                                UrlUtils.setUrlText(
+                                        subheaderTextView,
+                                        context.getString(
+                                                resolvedSubHeaderId,
+                                                provisioningProgressViewModel.mProviderNameLiveData
+                                                        .getValue(),
+                                                provisioningProgressViewModel.mSupportUrlLiveData
+                                                        .getValue()));
+                            }
+                            if (provisioningProgress.mProgressBarVisible) {
+                                progressBar.setVisibility(View.VISIBLE);
+                            } else {
+                                progressBar.setVisibility(View.GONE);
+                            }
+                            if (provisioningProgress.mBottomViewVisible) {
+                                bottomView.setVisibility(View.VISIBLE);
+                                Button retryButton = bottomView.findViewById(R.id.button_retry);
+                                checkNotNull(retryButton);
+                                Button exitButton = bottomView.findViewById(R.id.button_exit);
+                                checkNotNull(exitButton);
 
-                        PolicyObjectsProvider policyObjects =
-                                (PolicyObjectsProvider) context.getApplicationContext();
-                        ProvisionStateController provisionStateController =
-                                policyObjects.getProvisionStateController();
-                        if (mProvisionHelper == null) {
-                            mProvisionHelper = new ProvisionHelperImpl(
-                                    context,
-                                    provisionStateController);
-                        }
+                                PolicyObjectsProvider policyObjects =
+                                        (PolicyObjectsProvider) context.getApplicationContext();
+                                ProvisionStateController provisionStateController =
+                                        policyObjects.getProvisionStateController();
+                                if (mProvisionHelper == null) {
+                                    mProvisionHelper =
+                                            new ProvisionHelperImpl(
+                                                    context, provisionStateController);
+                                }
 
-                        Boolean isRecolFailed =
-                                provisioningProgressViewModel.getIsRecolFailed().getValue();
-                        if (Boolean.TRUE.equals(isRecolFailed)) {
-                            // Set up listeners for recol-failed case.
-                            retryButton.setOnClickListener(
-                                    view -> {
-                                        provisionStateController.postSetNextStateForEventRequest(
-                                                PROVISION_RETRY);
-                                    });
-                            exitButton.setOnClickListener(
-                                    view -> {
-                                        exitButton.setEnabled(false);
-                                        retryButton.setEnabled(false);
-                                        // Ensure the device is in a clean and unlocked state
-                                        // before exiting.
-                                        ListenableFuture<Void> unlockFuture =
-                                                provisionStateController.unlockAndFinalizeDevice();
-                                        Futures.addCallback(unlockFuture,
-                                                new FutureCallback<>() {
-                                                    @Override
-                                                    public void onSuccess(Void unused) {
-                                                        if (getActivity() != null) {
-                                                            getActivity().finish();
-                                                        }
+                                provisioningProgressViewModel
+                                        .getIsRecolFailed()
+                                        .observe(
+                                                getViewLifecycleOwner(),
+                                                isRecolFailed -> {
+                                                    if (Boolean.TRUE.equals(isRecolFailed)) {
+                                                        setupRecolFailedListeners(
+                                                                retryButton,
+                                                                exitButton,
+                                                                provisionStateController,
+                                                                context);
+                                                    } else {
+                                                        setupDefaultListeners(
+                                                                retryButton,
+                                                                exitButton,
+                                                                provisioningProgressViewModel,
+                                                                provisionStateController,
+                                                                provisioningProgress);
                                                     }
-
-                                                    @Override
-                                                    public void onFailure(@NonNull Throwable t) {
-                                                        LogUtil.e(TAG, "Failed to unlock device",
-                                                                t);
-                                                        exitButton.setEnabled(true);
-                                                        retryButton.setEnabled(true);
-                                                    }
-                                                }, requireContext().getMainExecutor());
-                                    });
-
-                        } else {
-                            // Set up listeners for default case.
-                            retryButton.setOnClickListener(
-                                    view -> mProvisionHelper.scheduleKioskAppInstallation(
-                                            requireActivity(),
-                                            provisioningProgressViewModel,
-                                            /* isProvisionMandatory= */ false));
-
-                            FutureCallback<Integer> getProvisionStateCallback =
-                                new FutureCallback<>() {
-                                    @Override
-                                    public void onSuccess(Integer result) {
-                                        if (result == PROVISION_FAILED) {
-                                            // Already reported set up failure. Finish normally
-                                            getActivity().finish();
-                                            return;
-                                        }
-                                        ReviewDeviceProvisionStateWorker.cancelJobs(
-                                                WorkManager.getInstance(requireContext()));
-                                        ReportDeviceProvisionStateWorker.reportSetupFailed(
-                                                WorkManager.getInstance(requireContext()),
-                                                provisioningProgress.mFailureReason);
-                                        provisionStateController.postSetNextStateForEventRequest(
-                                                PROVISION_FAILURE);
-                                    }
-
-                                    @Override
-                                    public void onFailure(Throwable t) {
-                                        LogUtil.e(TAG, "Failed to get provision state", t);
-                                    }
-                                };
-                            exitButton.setOnClickListener(
-                                    view -> Futures.addCallback(provisionStateController.getState(),
-                                            getProvisionStateCallback,
-                                            context.getMainExecutor()));
-                        }
-                    } else {
-                        bottomView.setVisibility(View.GONE);
-                    }
-                    if (provisioningProgress.mCountDownTimerVisible) {
-                        countDownTimeView.setBase(
-                                SystemClock.elapsedRealtime() + TimeUnit.MINUTES.toMillis(
-                                        MANDATORY_PROVISION_DEVICE_RESET_COUNTDOWN_MINUTE));
-                        countDownTimeView.start();
-                        countDownTimeView.setVisibility(View.VISIBLE);
-                    } else {
-                        countDownTimeView.setVisibility(View.GONE);
-                    }
-                });
+                                                });
+                            } else {
+                                bottomView.setVisibility(View.GONE);
+                            }
+                            if (provisioningProgress.mCountDownTimerVisible) {
+                                countDownTimeView.setBase(
+                                        SystemClock.elapsedRealtime()
+                                                + TimeUnit.MINUTES.toMillis(
+                                                        MANDATORY_PROVISION_DEVICE_RESET_COUNTDOWN_MINUTE));
+                                countDownTimeView.start();
+                                countDownTimeView.setVisibility(View.VISIBLE);
+                            } else {
+                                countDownTimeView.setVisibility(View.GONE);
+                            }
+                        });
 
         return v;
+    }
+
+    private void setupRecolFailedListeners(
+            Button retryButton,
+            Button exitButton,
+            ProvisionStateController provisionStateController,
+            Context context) {
+        retryButton.setOnClickListener(
+                view -> {
+                    exitButton.setEnabled(false);
+                    retryButton.setEnabled(false);
+                    // Ensure the device is in a clean and unlocked state before retrying.
+                    ListenableFuture<Void> unlockFuture =
+                            provisionStateController.unlockAndFinalizeDevice();
+                    Futures.addCallback(
+                            unlockFuture,
+                            new FutureCallback<>() {
+                                @Override
+                                public void onSuccess(Void unused) {
+                                    DeviceLockControllerSchedulerProvider schedulerProvider =
+                                            (DeviceLockControllerSchedulerProvider)
+                                                    context.getApplicationContext();
+                                    DeviceLockControllerScheduler scheduler =
+                                            schedulerProvider.getDeviceLockControllerScheduler();
+                                    // Retry by immediately scheduling another check-in.
+                                    scheduler.scheduleRetryCheckInWork(Duration.ZERO);
+                                    if (getActivity() != null) {
+                                        getActivity().finish();
+                                    }
+                                }
+
+                                @Override
+                                public void onFailure(@NonNull Throwable t) {
+                                    LogUtil.e(TAG, "Failed to unlock device", t);
+                                    exitButton.setEnabled(true);
+                                    retryButton.setEnabled(true);
+                                }
+                            },
+                            requireContext().getMainExecutor());
+                });
+
+        exitButton.setOnClickListener(
+                view -> {
+                    exitButton.setEnabled(false);
+                    retryButton.setEnabled(false);
+                    // Ensure the device is in a clean and unlocked state
+                    // before exiting.
+                    ListenableFuture<Void> unlockFuture =
+                            provisionStateController.unlockAndFinalizeDevice();
+                    Futures.addCallback(
+                            unlockFuture,
+                            new FutureCallback<>() {
+                                @Override
+                                public void onSuccess(Void unused) {
+                                    if (getActivity() != null) {
+                                        getActivity().finish();
+                                    }
+                                }
+
+                                @Override
+                                public void onFailure(@NonNull Throwable t) {
+                                    LogUtil.e(TAG, "Failed to unlock device", t);
+                                    exitButton.setEnabled(true);
+                                    retryButton.setEnabled(true);
+                                }
+                            },
+                            requireContext().getMainExecutor());
+                });
+    }
+
+    private void setupDefaultListeners(
+            Button retryButton,
+            Button exitButton,
+            ProvisioningProgressViewModel provisioningProgressViewModel,
+            ProvisionStateController provisionStateController,
+            ProvisioningProgress provisioningProgress) {
+        retryButton.setOnClickListener(
+                view ->
+                        mProvisionHelper.scheduleKioskAppInstallation(
+                                requireActivity(),
+                                provisioningProgressViewModel,
+                                /* isProvisionMandatory= */ false));
+
+        FutureCallback<Integer> getProvisionStateCallback =
+                new FutureCallback<>() {
+                    @Override
+                    public void onSuccess(Integer result) {
+                        if (result == PROVISION_FAILED) {
+                            // Already reported set up failure. Finish normally
+                            if (getActivity() != null) {
+                                getActivity().finish();
+                            }
+                            return;
+                        }
+                        ReviewDeviceProvisionStateWorker.cancelJobs(
+                                WorkManager.getInstance(requireContext()));
+                        ReportDeviceProvisionStateWorker.reportSetupFailed(
+                                WorkManager.getInstance(requireContext()),
+                                provisioningProgress.mFailureReason);
+                        provisionStateController.postSetNextStateForEventRequest(PROVISION_FAILURE);
+                    }
+
+                    @Override
+                    public void onFailure(Throwable t) {
+                        LogUtil.e(TAG, "Failed to get provision state", t);
+                    }
+                };
+        exitButton.setOnClickListener(
+                view -> {
+                    LogUtil.d(TAG, "Setting the default onClick listener on Exit button");
+                    Futures.addCallback(
+                            provisionStateController.getState(),
+                            getProvisionStateCallback,
+                            requireContext().getMainExecutor());
+                });
     }
 }

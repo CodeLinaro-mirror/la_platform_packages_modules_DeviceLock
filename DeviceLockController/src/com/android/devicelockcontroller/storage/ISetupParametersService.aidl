@@ -18,7 +18,7 @@ package com.android.devicelockcontroller.storage;
 
 /**
  * Binder interface to access provisioning information.
- * {@hide}
+ * @hide
  */
 interface ISetupParametersService {
     void overridePrefs(in Bundle bundle);
@@ -36,4 +36,5 @@ interface ISetupParametersService {
     boolean isInstallingFromUnknownSourcesDisallowed();
     String getTermsAndConditionsUrl();
     String getSupportUrl();
+    List<String> getCustomProvisioningStrings();
 }

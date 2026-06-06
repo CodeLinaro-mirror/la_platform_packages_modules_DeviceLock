@@ -76,6 +76,8 @@ import io.grpc.ManagedChannel;
 import io.grpc.StatusRuntimeException;
 import io.grpc.okhttp.OkHttpChannelBuilder;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -154,10 +156,29 @@ public final class DeviceCheckInClientImpl extends DeviceCheckInClient {
         this(
                 clientInterceptor,
                 connectivityManager,
-                (host, port, socketFactory) ->
-                        OkHttpChannelBuilder.forAddress(host, port)
-                                .socketFactory(socketFactory)
-                                .build(),
+                (host, port, network) -> {
+                    if (network == null) {
+                        return OkHttpChannelBuilder.forAddress(host, port).build();
+                    }
+
+                    // Attempt to resolve thee hostname using the specified network.
+                    String target = host;
+                    try {
+                        target = network.getByName(host).getHostAddress();
+                        LogUtil.d(TAG, "Resolved " + host + " to " + target);
+                    } catch (UnknownHostException e) {
+                        LogUtil.d(TAG, "Failed to get address for " + host, e);
+                    }
+
+                    OkHttpChannelBuilder builder = OkHttpChannelBuilder.forAddress(target, port)
+                            .socketFactory(network.getSocketFactory());
+                    // If the target resolved to an IP address, override the authority to use the
+                    // original host name so certificates and virtual hosts are correctly handled.
+                    if (!target.equals(host)) {
+                        builder.overrideAuthority(host);
+                    }
+                    return builder.build();
+                },
                 context);
     }
 
@@ -420,17 +441,19 @@ public final class DeviceCheckInClientImpl extends DeviceCheckInClient {
         if (mNonVpnChannel != null) {
             mNonVpnChannel.shutdown();
         }
-        if (network != null) {
-            mNonVpnChannel = mChannelFactory.buildChannel(
-                    sHostName, sPortNumber, network.getSocketFactory());
-            mNonVpnBlockingStub =
-                    DeviceLockCheckinServiceGrpc.newBlockingStub(mNonVpnChannel)
-                            .withInterceptors(mClientInterceptor);
-        } else {
+        if (network == null) {
             mNonVpnChannel = null;
             mNonVpnBlockingStub = null;
+            mNonVpnNetwork = null;
+            return;
         }
-        mNonVpnNetwork = network;
+        Network privateDnsBypassingNetwork = network.getPrivateDnsBypassingCopy();
+        mNonVpnChannel = mChannelFactory.buildChannel(
+                sHostName, sPortNumber, privateDnsBypassingNetwork);
+        mNonVpnBlockingStub =
+                DeviceLockCheckinServiceGrpc.newBlockingStub(mNonVpnChannel)
+                        .withInterceptors(mClientInterceptor);
+        mNonVpnNetwork = privateDnsBypassingNetwork;
     }
 
     private static GetDeviceCheckinStatusRequest createGetDeviceCheckinStatusRequest(

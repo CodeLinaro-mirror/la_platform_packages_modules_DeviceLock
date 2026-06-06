@@ -30,43 +30,46 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.devicelockcontroller.R;
 import com.android.devicelockcontroller.activities.ProvisionInfo.ProvisionInfoType;
+import com.android.devicelockcontroller.activities.util.StringResolverUtils;
 import com.android.devicelockcontroller.activities.util.UrlUtils;
 import com.android.devicelockcontroller.util.LogUtil;
 
 /**
- * An Adapter which provides the binding between {@link ProvisionInfo} and the
- * {@link androidx.recyclerview.widget.RecyclerView}.
+ * An Adapter which provides the binding between {@link ProvisionInfo} and the {@link
+ * androidx.recyclerview.widget.RecyclerView}.
  */
-public final class ProvisionInfoListAdapter extends
-        ListAdapter<ProvisionInfo, ProvisionInfoListAdapter.ProvisionInfoViewHolder> {
+public final class ProvisionInfoListAdapter
+        extends ListAdapter<ProvisionInfo, ProvisionInfoListAdapter.ProvisionInfoViewHolder> {
 
     ProvisionInfoListAdapter() {
-        super(new DiffUtil.ItemCallback<>() {
-            @Override
-            public boolean areItemsTheSame(@NonNull ProvisionInfo oldItem,
-                    @NonNull ProvisionInfo newItem) {
-                return oldItem.equals(newItem);
-            }
+        super(
+                new DiffUtil.ItemCallback<>() {
+                    @Override
+                    public boolean areItemsTheSame(
+                            @NonNull ProvisionInfo oldItem, @NonNull ProvisionInfo newItem) {
+                        return oldItem.equals(newItem);
+                    }
 
-            @Override
-            public boolean areContentsTheSame(@NonNull ProvisionInfo oldItem,
-                    @NonNull ProvisionInfo newItem) {
-                return oldItem.equals(newItem);
-            }
-        });
+                    @Override
+                    public boolean areContentsTheSame(
+                            @NonNull ProvisionInfo oldItem, @NonNull ProvisionInfo newItem) {
+                        return oldItem.equals(newItem);
+                    }
+                });
     }
 
     @NonNull
     @Override
     public ProvisionInfoViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_provision_info,
-                parent, false);
+        View view =
+                LayoutInflater.from(parent.getContext())
+                        .inflate(R.layout.item_provision_info, parent, false);
         return new ProvisionInfoViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ProvisionInfoViewHolder provisionInfoViewHolder,
-            int position) {
+    public void onBindViewHolder(
+            @NonNull ProvisionInfoViewHolder provisionInfoViewHolder, int position) {
         provisionInfoViewHolder.bindProvisionInfo(getItem(position));
     }
 
@@ -93,20 +96,23 @@ public final class ProvisionInfoListAdapter extends
         void bindProvisionInfo(ProvisionInfo provisionInfo) {
             Context context = mTextView.getContext();
             String providerName = provisionInfo.getProviderName();
+            int resolvedTextId =
+                    StringResolverUtils.getInstance(context).getString(provisionInfo.getTextId());
             if (TextUtils.isEmpty(providerName)) {
                 LogUtil.w(TAG, "Provider name is not provided!");
                 mTextView.setText("");
             } else if (provisionInfo.getType() == ProvisionInfoType.REGULAR) {
-                mTextView.setText(context.getString(provisionInfo.getTextId(), providerName));
+                mTextView.setText(context.getString(resolvedTextId, providerName));
             } else {
-                UrlUtils.setUrlText(mTextView,
-                        String.format(context.getString(provisionInfo.getTextId()), providerName,
+                UrlUtils.setUrlText(
+                        mTextView,
+                        String.format(
+                                context.getString(resolvedTextId),
+                                providerName,
                                 provisionInfo.getUrl()));
             }
-            mTextView.setCompoundDrawablesRelativeWithIntrinsicBounds(provisionInfo.getDrawableId(),
-                    /* top=*/ 0,
-                    /* end=*/ 0,
-                    /* bottom=*/ 0);
+            mTextView.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    provisionInfo.getDrawableId(), /* top= */ 0, /* end= */ 0, /* bottom= */ 0);
         }
     }
 }
