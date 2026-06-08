@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"裝置現可註冊「<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>」的分期付款計劃"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"你已加入「<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>」的資助計劃"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"裝置註冊"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"裝置將於 30 天內註冊「<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>」的分期付款計劃"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"裝置將於 30 天內註冊「<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>」資助計劃"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"註冊將於 <xliff:g id="TIME">%1$s</xliff:g>繼續。你可繼續使用裝置。"</string>

@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"Tagad varat reģistrēt savu ierīci <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> atkārtota nodrošinājuma programmā."</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"Jūs piedalāties <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> subsidēšanas programmā"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"Ierīces reģistrācija"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"Jūsu ierīce tiks reģistrēta “<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>” finansēšanas programmā 30 dienu laikā."</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"Jūsu ierīce tiks reģistrēta “<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>” subsidēšanas programmā 30 dienu laikā."</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"Reģistrācija tiks turpināta šajā laikā: <xliff:g id="TIME">%1$s</xliff:g>. Varat turpināt ierīces izmantošanu."</string>

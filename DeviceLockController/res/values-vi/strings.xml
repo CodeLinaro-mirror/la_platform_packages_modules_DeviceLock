@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"Bây giờ, bạn có thể đăng ký chương trình thế chấp lại của <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> cho thiết bị này"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"Bạn đang tham gia chương trình trợ cấp của <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"Đăng ký thiết bị"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"Thiết bị của bạn sẽ được đăng ký tham gia chương trình hỗ trợ tài chính của <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> trong vòng 30 ngày"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"Thiết bị của bạn sẽ được đăng ký tham gia chương trình trợ cấp của <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> trong vòng 30 ngày"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"Quá trình đăng ký sẽ tiếp tục lúc <xliff:g id="TIME">%1$s</xliff:g>. Bạn có thể tiếp tục dùng thiết bị của mình."</string>

@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"Ora puoi registrare il tuo dispositivo al programma finanziario di <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"Sei nel programma di sovvenzione di <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"Registrazione del dispositivo"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"Il tuo dispositivo verrà registrato al programma di finanziamento di <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> entro 30 giorni"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"Il tuo dispositivo verrà registrato al programma di sovvenzione di <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> entro 30 giorni"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"La registrazione riprenderà alle ore <xliff:g id="TIME">%1$s</xliff:g>. Puoi continuare a usare il dispositivo."</string>

@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"আপুনি এতিয়া নিজৰ ডিভাইচটো <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>ৰ পুনৰ বন্ধকত দিয়া প্ৰ’গ্ৰামত পঞ্জীয়ন কৰিব পাৰে"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>ৰ ৰাজসাহায্য প্ৰ’গ্ৰামত আছে"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"ডিভাইচৰ পঞ্জীয়ন"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"আপোনাৰ ডিভাইচটো <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>ৰ বিত্তীয় প্ৰ’গ্ৰামত ৩০ দিনৰ ভিতৰত পঞ্জীয়ন কৰা হ’ব"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"আপোনাৰ ডিভাইচটো <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>ৰ ৰাজসাহায্য প্ৰ’গ্ৰামত ৩০ দিনৰ ভিতৰত পঞ্জীয়ন কৰা হ’ব"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"পঞ্জীয়ন <xliff:g id="TIME">%1$s</xliff:g>ত পুনৰ আৰম্ভ হ’ব। আপুনি নিজৰ ডিভাইচটো ব্যৱহাৰ কৰি থাকিব পাৰে।"</string>

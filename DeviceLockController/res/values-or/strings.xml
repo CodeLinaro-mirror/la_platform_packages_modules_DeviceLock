@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"ଆପଣ ବର୍ତ୍ତମାନ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>ର ରିକୋଲାଟେରାଲାଇଜେସନ ପ୍ରୋଗ୍ରାମରେ ଆପଣଙ୍କ ଡିଭାଇସକୁ ପଞ୍ଜିକରଣ କରିପାରିବେ"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"ଆପଣ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>ର ସବସିଡି ପ୍ରୋଗ୍ରାମରେ ଅଛନ୍ତି"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"ଡିଭାଇସର ପଞ୍ଜିକରଣ"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"ଆପଣଙ୍କ ଡିଭାଇସ 30 ଦିନ ମଧ୍ୟରେ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>ର ଫାଇନାନ୍ସ ପ୍ରୋଗ୍ରାମରେ ପଞ୍ଜିକୃତ ହେବ"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"ଆପଣଙ୍କ ଡିଭାଇସ 30 ଦିନ ମଧ୍ୟରେ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>ର ସବସିଡି ପ୍ରୋଗ୍ରାମରେ ପଞ୍ଜିକୃତ ହେବ"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"ପଞ୍ଜିକରଣ <xliff:g id="TIME">%1$s</xliff:g>ରେ ପୁଣି ଆରମ୍ଭ ହେବ। ଆପଣ ଆପଣଙ୍କ ଡିଭାଇସ ବ୍ୟବହାର କରିବା ଜାରି ରଖିପାରିବେ।"</string>

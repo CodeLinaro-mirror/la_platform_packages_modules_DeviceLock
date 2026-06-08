@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"Puwede mo nang i-enroll ang iyong device sa recollateralization program ng <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"Nasa subsidy program ka ng <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"Pag-enroll ng device"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"Mae-enroll ang iyong device sa finance program ng <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> sa loob ng 30 araw"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"Mae-enroll ang iyong device sa subsidy program ng <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> sa loob ng 30 araw"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"Magsisimula ang pag-enroll sa <xliff:g id="TIME">%1$s</xliff:g>. Patuloy mong magagamit ang iyong device."</string>

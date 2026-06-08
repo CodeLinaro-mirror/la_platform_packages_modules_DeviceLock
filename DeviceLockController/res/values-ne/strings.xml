@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"तपाईं अब आफ्नो डिभाइस <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> को रिकोल्याटरलाइजेसन कार्यक्रममा दर्ता गर्न सक्नुहुन्छ"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"तपाईं <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> को सहुलियत कार्यक्रममा सामेल हुनुभएको छ"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"डिभाइस दर्ता गर्ने प्रक्रिया"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"तपाईंको डिभाइस ३० दिनभित्र <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> को किस्ताबन्दी कार्यक्रममा दर्ता गरिने छ"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"तपाईंको डिभाइस ३० दिनभित्र <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> को सहुलियत कार्यक्रममा दर्ता गरिने छ"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"दर्ता गर्ने प्रक्रिया <xliff:g id="TIME">%1$s</xliff:g> बजेपछि सुचारु हुने छ। तपाईं आफ्नो डिभाइस चलाइराख्न सक्नुहुन्छ।"</string>
