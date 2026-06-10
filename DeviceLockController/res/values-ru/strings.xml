@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"Вы можете зарегистрировать устройство в программе повторного обеспечения залогом поставщика \"<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>\"."</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"Вы получаете субсидирование компании \"<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>\""</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"Регистрация устройства"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"В течение 30 дней устройство будет зарегистрировано в программе финансирования кредитора \"<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>\"."</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"В течение 30 дней устройство будет зарегистрировано в программе субсидирования кредитора \"<xliff:g id="PROVIDER_NAME">%1$s</xliff:g>\"."</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"Регистрация возобновится в <xliff:g id="TIME">%1$s</xliff:g>. Вы можете продолжать пользоваться устройством."</string>

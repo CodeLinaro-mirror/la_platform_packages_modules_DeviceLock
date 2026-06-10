@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"Nu kan du registrera din enhet för programmet för ekonomisk säkerhet med <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"Du får finansiering med <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"Registrering av enhet"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"Enheten registreras för avbetalningprogrammet hos <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> inom 30 dagar"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"Enheten registreras för finansiering med <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> inom 30 dagar"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"Registreringen återupptas kl. <xliff:g id="TIME">%1$s</xliff:g>. Du kan fortsätta att använda enheten."</string>

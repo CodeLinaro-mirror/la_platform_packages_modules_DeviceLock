@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"Teraz môžete zariadenie zaregistrovať do programu opätovného zaistenia zábezpeky poskytovateľa <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"Ste v programe finančnej pomoci poskytovateľa <xliff:g id="PROVIDER_NAME">%1$s</xliff:g>"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"Registrácia zariadenia"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"Vaše zariadenie bude zaregistrované do finančného programu poskytovateľa <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> do 30 dní"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"Vaše zariadenie bude zaregistrované do programu finančnej pomoci poskytovateľa <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> do 30 dní"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"Registrácia sa obnoví o <xliff:g id="TIME">%1$s</xliff:g>. Zariadenie môžete ďalej používať."</string>

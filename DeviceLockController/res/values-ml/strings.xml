@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"ഇപ്പോൾ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> എന്നതിന്റെ റീകൊളാട്ടറലൈസേഷൻ പ്രോഗ്രാമിൽ നിങ്ങളുടെ ഉപകരണം എൻറോൾ ചെയ്യാം"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"നിങ്ങൾ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> സബ്‌സിഡി പ്രോഗ്രാമിലുണ്ട്"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"ഉപകരണ എൻറോൾമെന്റ്"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"<xliff:g id="PROVIDER_NAME">%1$s</xliff:g> എന്നതിന്റെ ഫിനാൻസ് പ്രോഗ്രാമിൽ 30 ദിവസത്തിനുള്ളിൽ നിങ്ങളുടെ ഉപകരണത്തെ എൻറോൾ ചെയ്യും"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"നിങ്ങളുടെ ഉപകരണം 30 ദിവസത്തിനുള്ളിൽ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> എന്നതിന്റെ സബ്‌സിഡി പ്രോഗ്രാമിൽ എൻറോൾ ചെയ്യും"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"എൻറോൾമെന്റ് <xliff:g id="TIME">%1$s</xliff:g>-ന് പുനരാരംഭിക്കും. നിങ്ങളുടെ ഉപകരണം ഉപയോഗിക്കുന്നത് തുടരാം."</string>

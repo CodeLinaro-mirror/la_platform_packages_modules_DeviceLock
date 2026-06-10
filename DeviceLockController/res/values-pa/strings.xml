@@ -67,6 +67,9 @@
     <string name="enroll_your_device_recol_subheader" msgid="6875207585877997023">"ਤੁਸੀਂ ਹੁਣ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> ਦੇ ਰੀਕੋਲੈਟਰਲਾਈਜ਼ੇਸ਼ਨ ਪ੍ਰੋਗਰਾਮ ਵਿੱਚ ਆਪਣਾ ਡੀਵਾਈਸ ਦਰਜ ਕਰ ਸਕਦੇ ਹੋ"</string>
     <string name="subsidy_program_header" msgid="2321508488856303554">"ਤੁਸੀਂ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> ਦੇ ਸਬਸਿਡੀ ਪ੍ਰੋਗਰਾਮ \'ਤੇ ਹੋ"</string>
     <string name="device_enrollment_header_text" msgid="5283341102404741658">"ਡੀਵਾਈਸ ਦਰਜ ਕਰਨਾ"</string>
+    <string name="enroll_your_device_desc_financing" msgid="988314705545957109"></string>
+    <string name="enroll_your_device_desc_subsidy" msgid="5732257831001484011"></string>
+    <string name="enroll_your_device_desc_recol" msgid="3672267154810468441"></string>
     <string name="device_financing_enrollment_body_text" msgid="5506086383249511498">"ਤੁਹਾਡਾ ਡੀਵਾਈਸ 30 ਦਿਨਾਂ ਦੇ ਅੰਦਰ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> ਦੇ ਵਿੱਤ ਪ੍ਰੋਗਰਾਮ ਵਿੱਚ ਦਰਜ ਹੋ ਜਾਵੇਗਾ"</string>
     <string name="device_subsidy_enrollment_body_text" msgid="3971584929178719388">"ਤੁਹਾਡੇ ਡੀਵਾਈਸ ਨੂੰ 30 ਦਿਨਾਂ ਦੇ ਅੰਦਰ <xliff:g id="PROVIDER_NAME">%1$s</xliff:g> ਦੇ ਸਬਸਿਡੀ ਪ੍ਰੋਗਰਾਮ ਵਿੱਚ ਦਰਜ ਕੀਤਾ ਜਾਵੇਗਾ"</string>
     <string name="device_enrollment_notification_body_text" msgid="8755080244956655854">"ਦਰਜ ਕਰਨ ਦੀ ਪ੍ਰਕਿਰਿਆ <xliff:g id="TIME">%1$s</xliff:g> \'ਤੇ ਮੁੜ-ਚਾਲੂ ਹੋ ਜਾਵੇਗੀ। ਤੁਸੀਂ ਆਪਣੇ ਡੀਵਾਈਸ ਦੀ ਵਰਤੋਂ ਕਰਨਾ ਜਾਰੀ ਰੱਖ ਸਕਦੇ ਹੋ।"</string>
