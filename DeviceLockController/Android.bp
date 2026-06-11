@@ -31,13 +31,18 @@ license {
     ],
 }
 
-genrule {
-    name: "statslog-devicelock-java-gen",
-    tools: ["stats-log-api-gen"],
-    cmd: "$(location stats-log-api-gen) --java $(out) --module devicelock" +
-        " --javaPackage com.android.devicelockcontroller" +
-        " --javaClass DevicelockStatsLog",
-    out: ["com/android/devicelockcontroller/DevicelockStatsLog.java"],
+java_stats_log_library {
+    name: "statslog-devicelock",
+    module_name: "devicelock",
+    package_name: "com.android.devicelockcontroller",
+    class_name: "DevicelockStatsLog",
+    libs: ["framework-statsd.stubs.module_lib"],
+    sdk_version: "module_current",
+    min_sdk_version: "UpsideDownCake",
+    apex_available: [
+        "//apex_available:platform",
+        "com.android.devicelock",
+    ],
 }
 
 java_library {
@@ -118,7 +123,6 @@ java_test_helper_library {
     sdk_version: "module_current",
     srcs: [
         "src/**/stats/*.java",
-        ":statslog-devicelock-java-gen",
     ],
     libs: [
         "framework-statsd.stubs.module_lib",
@@ -127,6 +131,7 @@ java_test_helper_library {
     ],
     static_libs: [
         "androidx.annotation_annotation",
+        "statslog-devicelock",
     ],
     visibility: [
         "//packages/modules/DeviceLock:__subpackages__",
@@ -140,7 +145,6 @@ android_library {
     min_sdk_version: "UpsideDownCake",
     srcs: [
         "src/**/*.java",
-        ":statslog-devicelock-java-gen",
     ],
     exclude_srcs: [
         "src/com/android/devicelockcontroller/debug/*.java",
@@ -171,6 +175,7 @@ android_library {
         "dagger2",
         "SettingsLibCollapsingToolbarBaseActivity",
         "SettingsLibTopIntroPreference",
+        "statslog-devicelock",
     ],
     manifest: "AndroidManifestBase.xml",
     apex_available: [
