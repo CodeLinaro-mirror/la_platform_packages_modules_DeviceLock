@@ -86,5 +86,5 @@ message ConfigurationInfo {
 
   // The list of custom strings to be displayed on the provisioning screen.
   repeated ConfigurationCustomProvisioningString
-      configuration_custom_provisioning_string = 12;
+      configuration_custom_provisioning_strings = 12;
 }

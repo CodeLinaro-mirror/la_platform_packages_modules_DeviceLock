@@ -109,7 +109,8 @@ final class GetDeviceCheckInStatusGrpcResponseWrapper extends GetDeviceCheckInSt
         ConfigurationInfo info =
                 mNextStep.getDeviceProvisioningInformation().getConfigurationInformation();
 
-        List<CustomProvisioningString> customProvisioningStrings = info.getConfigurationCustomProvisioningStringList().stream()
+        List<CustomProvisioningString> customProvisioningStrings =
+                info.getConfigurationCustomProvisioningStringsList().stream()
                 .map(
                         configurationCustomProvisioningString ->
                                 new CustomProvisioningString(
