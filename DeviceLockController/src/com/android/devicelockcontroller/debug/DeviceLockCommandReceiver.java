@@ -31,6 +31,7 @@ import static java.lang.annotation.RetentionPolicy.SOURCE;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.content.pm.PackageManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -51,6 +52,7 @@ import com.android.devicelockcontroller.policy.ProvisionHelperImpl;
 import com.android.devicelockcontroller.policy.ProvisionStateController;
 import com.android.devicelockcontroller.provision.grpc.DeviceCheckInClient;
 import com.android.devicelockcontroller.provision.grpc.DeviceFinalizeClient;
+import com.android.devicelockcontroller.provision.worker.DeviceCheckInHelper;
 import com.android.devicelockcontroller.provision.worker.DeviceCheckInWorker;
 import com.android.devicelockcontroller.provision.worker.PauseProvisioningWorker;
 import com.android.devicelockcontroller.provision.worker.ReportDeviceLockProgramCompleteWorker;
@@ -123,6 +125,7 @@ public final class DeviceLockCommandReceiver extends BroadcastReceiver {
             Commands.SET_DEBUG_CLIENT_RESPONSE,
             Commands.DUMP_DEBUG_SCHEDULER,
             Commands.DUMP_KA_LEAF_CERTIFICATE,
+            Commands.APEX_VERSION,
     })
     private @interface Commands {
         String RESET = "reset";
@@ -143,6 +146,7 @@ public final class DeviceLockCommandReceiver extends BroadcastReceiver {
         String ENABLE_PREINSTALLED_KIOSK = "enable-preinstalled-kiosk";
         String DISABLE_PREINSTALLED_KIOSK = "disable-preinstalled-kiosk";
         String DUMP_KA_LEAF_CERTIFICATE = "dump-ka-leaf-certificate";
+        String APEX_VERSION = "apex-version";
     }
 
     @Override
@@ -229,6 +233,9 @@ public final class DeviceLockCommandReceiver extends BroadcastReceiver {
                 break;
             case Commands.DUMP_KA_LEAF_CERTIFICATE:
                 dumpKeyAttestationLeafCertificate();
+                break;
+            case Commands.APEX_VERSION:
+                dumpApexVersion(appContext);
                 break;
             default:
                 throw new IllegalArgumentException("Unsupported command: " + command);
@@ -500,5 +507,14 @@ public final class DeviceLockCommandReceiver extends BroadcastReceiver {
             }
         }
         return builder.toString();
+    }
+
+    /**
+     * Dump the apex version.
+     */
+    public static void dumpApexVersion(Context appContext) {
+        DeviceCheckInHelper checkinHelper = new DeviceCheckInHelper(appContext);
+        long apexVersion = checkinHelper.getDeviceLockApexVersion();
+        LogUtil.d(TAG, "Apex version: " + apexVersion);
     }
 }

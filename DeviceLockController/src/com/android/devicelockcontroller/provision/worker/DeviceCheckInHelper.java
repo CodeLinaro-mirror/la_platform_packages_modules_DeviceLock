@@ -45,8 +45,10 @@ import static com.android.devicelockcontroller.stats.StatsLogger.CheckInRetryRea
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.NetworkRequest;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.LocaleList;
 import android.os.SystemClock;
@@ -83,6 +85,7 @@ import com.android.devicelockcontroller.storage.SetupParametersClient;
 import com.android.devicelockcontroller.util.LogUtil;
 
 import com.google.common.base.Strings;
+import com.google.common.collect.ImmutableList;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -94,10 +97,14 @@ import java.time.Duration;
 /** Helper class to perform the device check-in process with device lock backend server */
 public final class DeviceCheckInHelper extends AbstractDeviceCheckInHelper {
     private static final String TAG = "DeviceCheckInHelper";
+    private final ImmutableList<String> APEX_PACKAGE_NAMES =
+            ImmutableList.of("com.google.android.devicelock", "com.android.devicelock");
+
     private final Context mAppContext;
     private final TelephonyManager mTelephonyManager;
     private final StatsLogger mStatsLogger;
     private final FeatureFlagProvider mFeatureFlagProvider;
+
 
     public DeviceCheckInHelper(Context appContext) {
         mAppContext = appContext;
@@ -293,16 +300,45 @@ public final class DeviceCheckInHelper extends AbstractDeviceCheckInHelper {
     }
 
     @Override
-    long getDeviceLockApexVersion(String packageName) {
+    public long getDeviceLockApexVersion() {
+        long apexVersion = 0;
+        if (Build.VERSION.SDK_INT >= 35) {
+            try {
+                String apexPackageName = mAppContext
+                        .getPackageManager()
+                        .getPackageInfo(mAppContext.getPackageName(), 0)
+                        .getApexPackageName();
+                apexVersion = getApexVersion(apexPackageName);
+            } catch (PackageManager.NameNotFoundException e) {
+                LogUtil.e(TAG, "Failed to get package info for " + mAppContext.getPackageName(), e);
+            }
+        }
+        if (apexVersion > 0) {
+            return apexVersion;
+        }
+        // Fallback to check the known package names for device lock older SDK versions.
+        for (String apexPackageName : APEX_PACKAGE_NAMES) {
+            apexVersion = getApexVersion(apexPackageName);
+            if (apexVersion > 0) {
+                break;
+            }
+        }
+        return apexVersion;
+    }
+
+    private long getApexVersion(String apexPackageName) {
+        if (apexPackageName == null) {
+            return 0;
+        }
         try {
             return mAppContext
                     .getPackageManager()
-                    .getPackageInfo(packageName, PackageManager.MATCH_APEX)
+                    .getPackageInfo(apexPackageName, PackageManager.MATCH_APEX)
                     .getLongVersionCode();
         } catch (PackageManager.NameNotFoundException e) {
-            LogUtil.e(TAG, "Failed to get device lock apex version", e);
+            LogUtil.w(TAG, "Failed to get device lock apex version for " + apexPackageName, e);
+            return 0;
         }
-        return 0;
     }
 
     @Override

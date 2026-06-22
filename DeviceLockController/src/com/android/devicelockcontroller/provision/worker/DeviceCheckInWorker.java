@@ -183,8 +183,7 @@ public final class DeviceCheckInWorker extends AbstractCheckInWorker {
                                                         deviceIds,
                                                         carrierInfo,
                                                         mCheckInHelper.getDeviceLocale(),
-                                                        mCheckInHelper.getDeviceLockApexVersion(
-                                                                mContext.getPackageName()),
+                                                        mCheckInHelper.getDeviceLockApexVersion(),
                                                         fcmToken,
                                                         keyAttestationLeafCertificate);
                                         mStatsLogger.logGetDeviceCheckInStatus();
