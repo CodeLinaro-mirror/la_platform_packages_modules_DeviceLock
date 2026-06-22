@@ -48,6 +48,7 @@ import android.net.NetworkRequest;
 import android.os.SystemClock;
 import android.telephony.TelephonyManager;
 import android.util.ArraySet;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.test.core.app.ApplicationProvider;
@@ -82,6 +83,7 @@ import org.mockito.Mockito;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.LooperMode;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.shadows.ShadowPackageManager;
 import org.robolectric.shadows.ShadowTelephonyManager;
 
@@ -147,6 +149,7 @@ public final class DeviceCheckInHelperTest {
 
     @Before
     public void setUp() {
+        ShadowLog.setLoggable("DeviceCheckInHelper", Log.VERBOSE);
         mTestApplication = ApplicationProvider.getApplicationContext();
         mScheduler = mTestApplication.getDeviceLockControllerScheduler();
         mFinalizationController = mTestApplication.getFinalizationController();
@@ -397,18 +400,38 @@ public final class DeviceCheckInHelperTest {
     }
 
     @Test
-    public void getDeviceLockApexVersion_missingPackageName_shouldReturnZero() {
-        assertThat(mHelper.getDeviceLockApexVersion("non_existent_package")).isEqualTo(0);
+    public void getDeviceLockApexVersion_usingGetApexPackageName_returnsVersion() {
+        PackageInfo fakeApexPackageInfo = new PackageInfo();
+        fakeApexPackageInfo.setLongVersionCode(APEX_VERSION);
+        fakeApexPackageInfo.packageName = FAKE_APEX_PACKAGE;
+        fakeApexPackageInfo.isApex = true;
+
+        mShadowPackageManager.installPackage(fakeApexPackageInfo);
+        try {
+            PackageInfo apkPackageInfo = mPackageManager.getPackageInfo(
+                    mTestApplication.getPackageName(), /* flags= */ 0);
+            apkPackageInfo.setApexPackageName(FAKE_APEX_PACKAGE);
+            mShadowPackageManager.installPackage(apkPackageInfo);
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new RuntimeException(e);
+        }
+        assertThat(mHelper.getDeviceLockApexVersion()).isEqualTo(APEX_VERSION);
     }
 
     @Test
-    public void getDeviceLockApexVersion_validPackageName_returnsVersion() {
-        PackageInfo packageInfo = new PackageInfo();
-        packageInfo.setLongVersionCode(APEX_VERSION);
-        packageInfo.packageName = FAKE_APEX_PACKAGE;
-        packageInfo.isApex = true;
-        mShadowPackageManager.installPackage(packageInfo);
-        assertThat(mHelper.getDeviceLockApexVersion(FAKE_APEX_PACKAGE)).isEqualTo(APEX_VERSION);
+    public void getDeviceLockApexVersion_usingFallbackList_returnsVersion() {
+        PackageInfo fakeApexPackageInfo = new PackageInfo();
+        fakeApexPackageInfo.setLongVersionCode(APEX_VERSION);
+        fakeApexPackageInfo.packageName = "com.android.devicelock";
+        fakeApexPackageInfo.isApex = true;
+        mShadowPackageManager.installPackage(fakeApexPackageInfo);
+
+        assertThat(mHelper.getDeviceLockApexVersion()).isEqualTo(APEX_VERSION);
+    }
+
+    @Test
+    public void getDeviceLockApexVersion_apecNotFound_returnsZero() {
+        assertThat(mHelper.getDeviceLockApexVersion()).isEqualTo(0);
     }
 
     @Test

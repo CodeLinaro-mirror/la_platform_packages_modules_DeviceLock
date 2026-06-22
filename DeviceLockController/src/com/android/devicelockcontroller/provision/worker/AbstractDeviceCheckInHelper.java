@@ -40,7 +40,7 @@ public abstract class AbstractDeviceCheckInHelper {
 
     abstract String getDeviceLocale();
 
-    abstract long getDeviceLockApexVersion(String packageName);
+    abstract long getDeviceLockApexVersion();
 
     @WorkerThread
     abstract boolean handleGetDeviceCheckInStatusResponse(
