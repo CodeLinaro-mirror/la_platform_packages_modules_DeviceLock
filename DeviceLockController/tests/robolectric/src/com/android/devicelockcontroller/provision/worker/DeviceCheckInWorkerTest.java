@@ -498,7 +498,7 @@ public class DeviceCheckInWorkerTest {
     }
 
     private void setDeviceLockApexVersionAvailability(boolean isAvailable) {
-        when(mHelper.getDeviceLockApexVersion(anyString()))
+        when(mHelper.getDeviceLockApexVersion())
                 .thenReturn(isAvailable ? TEST_DEVICE_LOCK_APEX_VERSION : 0);
     }
 
