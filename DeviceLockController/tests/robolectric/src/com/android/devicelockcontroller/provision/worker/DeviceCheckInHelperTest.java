@@ -430,7 +430,7 @@ public final class DeviceCheckInHelperTest {
     }
 
     @Test
-    public void getDeviceLockApexVersion_apecNotFound_returnsZero() {
+    public void getDeviceLockApexVersion_apexNotFound_returnsZero() {
         assertThat(mHelper.getDeviceLockApexVersion()).isEqualTo(0);
     }
 
