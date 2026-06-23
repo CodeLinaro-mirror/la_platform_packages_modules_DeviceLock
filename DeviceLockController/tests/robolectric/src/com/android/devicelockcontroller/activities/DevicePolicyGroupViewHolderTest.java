@@ -28,6 +28,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.util.Log;
 
 import androidx.test.core.app.ApplicationProvider;
 
@@ -46,10 +47,12 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLog;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import org.robolectric.shadows.ShadowLog;
 
 /**
  * Tests for {@link DevicePolicyGroupViewHolder}
@@ -66,6 +69,7 @@ public final class DevicePolicyGroupViewHolderTest {
     private static final int DRAWABLE_ID = R.drawable.ic_lock_outline_24px;
     private static final String TEST_PROVIDER_NAME = "Test Provider";
     private Context mContext;
+    private StringResolverUtils mStringResolver;
     private DevicePolicyGroupViewHolder mDevicePolicyGroupViewHolder;
     private TextView mGroupTitleTextView;
     private ViewGroup mDevicePolicyItems;
@@ -74,9 +78,11 @@ public final class DevicePolicyGroupViewHolderTest {
     public void setUp() throws Exception {
         mContext = ApplicationProvider.getApplicationContext();
 
+        ShadowLog.setLoggable("StringResolverUtils", Log.VERBOSE);
         // Reset shadow state and singleton instance
         ShadowSetupParametersClient.reset();
-        resetStringResolverSingleton();
+        mStringResolver = StringResolverUtils.getInstance(mContext);
+        mStringResolver.reloadCustomStringMapAsync();
 
         View itemView = LayoutInflater.from(mContext).inflate(
                 R.layout.item_device_policy_group, /* root= */ null);
@@ -88,12 +94,6 @@ public final class DevicePolicyGroupViewHolderTest {
                     R.layout.item_device_policy, mDevicePolicyItems, false);
             mDevicePolicyItems.addView(devicePolicyItemView);
         }
-    }
-
-    private void resetStringResolverSingleton() throws Exception {
-        Field instance = StringResolverUtils.class.getDeclaredField("sInstance");
-        instance.setAccessible(true);
-        instance.set(null, null);
     }
 
     @Test
@@ -194,7 +194,6 @@ public final class DevicePolicyGroupViewHolderTest {
 
     @Test
     public void bind_bindsCustomString_whenMappingExistsForGroupTitle() throws Exception {
-        resetStringResolverSingleton();
         String standardResourceName = mContext.getResources().getResourceEntryName(TITLE_ID);
         int expectedCustomStringResourceId = R.string.device_provided_by_provider;
         String customStringResourceName = mContext.getResources().getResourceEntryName(
@@ -203,8 +202,7 @@ public final class DevicePolicyGroupViewHolderTest {
         customStrings.add(
                 new CustomProvisioningString(standardResourceName, customStringResourceName));
         ShadowSetupParametersClient.setCustomStrings(customStrings);
-        // Re-instantiate StringResolverUtils so it fetches new custom strings
-        StringResolverUtils.getInstance(mContext);
+        mStringResolver.reloadCustomStringMapAsync();
         DevicePolicyGroup policyGroup = new DevicePolicyGroup.Builder()
                 .setTitleTextId(TITLE_ID)
                 .addDevicePolicy(DRAWABLE_ID, POLICY_ID)
@@ -218,7 +216,6 @@ public final class DevicePolicyGroupViewHolderTest {
 
     @Test
     public void bind_bindsCustomString_whenMappingExistsForDevicePolicy() throws Exception {
-        resetStringResolverSingleton();
         String standardResourceName = mContext.getResources().getResourceEntryName(POLICY_ID);
         int expectedCustomStringResourceId = R.string.locked_settings_usage_text;
         String customStringResourceName = mContext.getResources().getResourceEntryName(
@@ -227,8 +224,7 @@ public final class DevicePolicyGroupViewHolderTest {
         customStrings.add(
                 new CustomProvisioningString(standardResourceName, customStringResourceName));
         ShadowSetupParametersClient.setCustomStrings(customStrings);
-        // Re-instantiate StringResolverUtils so it fetches new custom strings
-        StringResolverUtils.getInstance(mContext);
+        mStringResolver.reloadCustomStringMapAsync();
         DevicePolicyGroup policyGroup = new DevicePolicyGroup.Builder()
                 .setTitleTextId(TITLE_ID)
                 .addDevicePolicy(DRAWABLE_ID, POLICY_ID)
