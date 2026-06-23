@@ -97,14 +97,13 @@ import java.time.Duration;
 /** Helper class to perform the device check-in process with device lock backend server */
 public final class DeviceCheckInHelper extends AbstractDeviceCheckInHelper {
     private static final String TAG = "DeviceCheckInHelper";
-    private final ImmutableList<String> APEX_PACKAGE_NAMES =
+    private static final ImmutableList<String> APEX_PACKAGE_NAMES =
             ImmutableList.of("com.google.android.devicelock", "com.android.devicelock");
 
     private final Context mAppContext;
     private final TelephonyManager mTelephonyManager;
     private final StatsLogger mStatsLogger;
     private final FeatureFlagProvider mFeatureFlagProvider;
-
 
     public DeviceCheckInHelper(Context appContext) {
         mAppContext = appContext;

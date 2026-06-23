@@ -53,7 +53,7 @@ public final class StringResolverUtils {
     @Inject
     public StringResolverUtils(@NonNull Context context) {
         mContext = context;
-        loadCustomStringMapAsync();
+        reloadCustomStringMapAsync();
     }
 
     /**
@@ -74,7 +74,7 @@ public final class StringResolverUtils {
         return sInstance;
     }
 
-    private void loadCustomStringMapAsync() {
+    public void reloadCustomStringMapAsync() {
         LogUtil.d(TAG, "Loading custom string map asynchronously...");
         ListenableFuture<List<CustomProvisioningString>> getCustomProvisioningStringFuture =
                 SetupParametersClient.getInstance().getCustomStrings();
