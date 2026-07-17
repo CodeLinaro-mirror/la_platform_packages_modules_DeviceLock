@@ -117,6 +117,16 @@ public final class GlobalParametersService extends Service {
                 public void setLockTaskType(@LockTaskType int lockTaskType) {
                     GlobalParameters.setLockTaskType(mContext, lockTaskType);
                 }
+
+                @Override
+                public boolean isTrustedKioskInstalled() {
+                    return GlobalParameters.isTrustedKioskInstalled(mContext);
+                }
+
+                @Override
+                public void setTrustedKioskInstalled(boolean isTrustedKioskInstalled) {
+                    GlobalParameters.setTrustedKioskInstalled(mContext, isTrustedKioskInstalled);
+                }
             };
 
     @Override

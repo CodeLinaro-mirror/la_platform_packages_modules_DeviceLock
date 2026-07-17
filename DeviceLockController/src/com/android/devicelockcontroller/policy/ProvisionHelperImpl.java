@@ -23,6 +23,7 @@ import static androidx.work.WorkInfo.State.SUCCEEDED;
 import static com.android.devicelockcontroller.common.DeviceLockConstants.EXTRA_KIOSK_PACKAGE;
 import static com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionEvent.PROVISION_KIOSK;
 import static com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionEvent.PROVISION_PAUSE;
+import static com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionState.PROVISION_SUCCEEDED;
 import static com.android.devicelockcontroller.provision.worker.IsDeviceInApprovedCountryWorker.KEY_IS_IN_APPROVED_COUNTRY;
 
 import android.app.PendingIntent;
@@ -31,6 +32,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.content.pm.PackageManager;
 import android.database.sqlite.SQLiteException;
 import android.os.Build;
 import android.os.Handler;
@@ -158,53 +160,64 @@ public final class ProvisionHelperImpl implements ProvisionHelper {
         LogUtil.v(TAG, "Schedule installation work");
         progressController.setProvisioningProgress(ProvisioningProgress.GETTING_DEVICE_READY);
         WorkManager workManager = WorkManager.getInstance(mContext);
-        OneTimeWorkRequest isDeviceInApprovedCountryWork = getIsDeviceInApprovedCountryWork();
 
-        final ListenableFuture<Operation.State.SUCCESS> enqueueResult =
-                workManager.enqueueUniqueWork(IsDeviceInApprovedCountryWorker.class.getSimpleName(),
-                ExistingWorkPolicy.REPLACE, isDeviceInApprovedCountryWork).getResult();
-        Futures.addCallback(enqueueResult, new FutureCallback<Operation.State.SUCCESS>() {
+        Futures.addCallback(GlobalParametersClient.getInstance().isTrustedKioskInstalled(),
+                new FutureCallback<>() {
                     @Override
-                    public void onSuccess(Operation.State.SUCCESS result) {
-                        // Enqueued
+                    public void onSuccess(Boolean isTrustedKioskInstalled) {
+                        FutureCallback<String> installKioskAppCallback =
+                                createInstallKioskAppCallback(owner, progressController,
+                                    isMandatory, isTrustedKioskInstalled);
+
+                        if (isTrustedKioskInstalled) {
+                            LogUtil.d(TAG,
+                                "Trusted kiosk has already been installed; bypass country check");
+                            Futures.addCallback(
+                                    SetupParametersClient.getInstance().getKioskPackage(),
+                                    installKioskAppCallback, mExecutor);
+                            return;
+                        }
+
+                        checkCountryEligibilityAndInstallKiosk(owner, progressController,
+                            isMandatory, workManager, installKioskAppCallback);
                     }
 
                     @Override
                     public void onFailure(Throwable t) {
-                        LogUtil.e(TAG, "Failed to enqueue 'device in approved country' work",
-                                t);
-                        if (t instanceof SQLiteException) {
-                            mStateController.getDevicePolicyController().wipeDevice();
-                        } else {
-                            LogUtil.e(TAG, "Not wiping device (non SQL exception)");
-                        }
+                        LogUtil.w(TAG, "Failed to check if trusted kiosk is installed", t);
+                        FutureCallback<String> installKioskAppCallback =
+                                createInstallKioskAppCallback(owner, progressController,
+                                    isMandatory, /* isTrustedKioskInstalled= */ false);
+                        checkCountryEligibilityAndInstallKiosk(owner, progressController,
+                            isMandatory, workManager, installKioskAppCallback);
                     }
                 }, mExecutor);
+    }
 
-        FutureCallback<String> isInApprovedCountryCallback = new FutureCallback<>() {
+    private FutureCallback<String> createInstallKioskAppCallback(
+            LifecycleOwner owner,
+            ProvisioningProgressController progressController,
+            boolean isMandatory,
+            boolean isTrustedKioskInstalled) {
+        return new FutureCallback<>() {
             @Override
             public void onSuccess(String kioskPackage) {
                 progressController.setProvisioningProgress(
                         ProvisioningProgress.INSTALLING_KIOSK_APP);
-                if (getPreinstalledKioskAllowed(mContext)) {
-                    try {
-                        mContext.getPackageManager().getPackageInfo(kioskPackage,
-                                ApplicationInfo.FLAG_INSTALLED);
-                        LogUtil.i(TAG, "Kiosk app is pre-installed");
-                        progressController.setProvisioningProgress(
-                                ProvisioningProgress.OPENING_KIOSK_APP);
+                if (canUsePreinstalledKiosk(isTrustedKioskInstalled)
+                        && canEnsurePackageInstalledForCurrentUser(kioskPackage)) {
+                    WorkManager workManager = WorkManager.getInstance(mContext);
+                    progressController.setProvisioningProgress(
+                            ProvisioningProgress.OPENING_KIOSK_APP);
 
-                        ReportDeviceProvisionStateWorker.reportSetupCompleted(workManager);
-                        ReviewDeviceProvisionStateWorker.cancelJobs(
-                                WorkManager.getInstance(mContext));
-                        mStateController.postSetNextStateForEventRequest(PROVISION_KIOSK);
-                    } catch (NameNotFoundException e) {
-                        LogUtil.i(TAG, "Kiosk app is not pre-installed");
-                        installFromPlay(owner, kioskPackage, isMandatory, progressController);
-                    }
-                } else {
-                    installFromPlay(owner, kioskPackage, isMandatory, progressController);
+                    ReportDeviceProvisionStateWorker.reportSetupCompleted(workManager);
+                    ReviewDeviceProvisionStateWorker.cancelJobs(workManager);
+                    GlobalParametersClient.getInstance().setTrustedKioskInstalled(true);
+                    mStateController.postSetNextStateForEventRequest(PROVISION_KIOSK);
+                    return;
                 }
+
+                installFromPlay(owner, kioskPackage, isMandatory, progressController);
             }
 
             @Override
@@ -214,30 +227,38 @@ public final class ProvisionHelperImpl implements ProvisionHelper {
                         progressController);
             }
         };
+    }
+
+    private void checkCountryEligibilityAndInstallKiosk(LifecycleOwner owner,
+            ProvisioningProgressController progressController, boolean isMandatory,
+            WorkManager workManager, FutureCallback<String> isInApprovedCountryCallback) {
+        OneTimeWorkRequest isDeviceInApprovedCountryWork = getIsDeviceInApprovedCountryWork();
+
+        final ListenableFuture<Operation.State.SUCCESS> enqueueResult =
+                workManager.enqueueUniqueWork(IsDeviceInApprovedCountryWorker.class.getSimpleName(),
+                ExistingWorkPolicy.REPLACE, isDeviceInApprovedCountryWork).getResult();
+        Futures.addCallback(enqueueResult, new FutureCallback<Operation.State.SUCCESS>() {
+            @Override
+            public void onSuccess(Operation.State.SUCCESS result) {
+                // Enqueued
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                LogUtil.e(TAG, "Failed to enqueue 'device in approved country' work",
+                        t);
+                if (t instanceof SQLiteException) {
+                    mStateController.getDevicePolicyController().wipeDevice();
+                } else {
+                    LogUtil.e(TAG, "Not wiping device (non SQL exception)");
+                }
+            }
+        }, mExecutor);
 
         UUID isDeviceInApprovedCountryWorkId = isDeviceInApprovedCountryWork.getId();
-        workManager.getWorkInfoByIdLiveData(isDeviceInApprovedCountryWorkId)
-                .observe(owner, workInfo -> {
-                    if (workInfo == null) return;
-                    WorkInfo.State state = workInfo.getState();
-                    LogUtil.d(TAG, "WorkInfo changed: " + workInfo);
-                    if (state == SUCCEEDED) {
-                        if (workInfo.getOutputData().getBoolean(KEY_IS_IN_APPROVED_COUNTRY,
-                                false)) {
-                            Futures.addCallback(
-                                    SetupParametersClient.getInstance().getKioskPackage(),
-                                    isInApprovedCountryCallback, mExecutor);
-                        } else {
-                            LogUtil.i(TAG, "Not in eligible country");
-                            handleFailure(ProvisionFailureReason.NOT_IN_ELIGIBLE_COUNTRY,
-                                    isMandatory, progressController);
-                        }
-                    } else if (state == FAILED || state == CANCELLED) {
-                        LogUtil.w(TAG, "Failed to get country eligibility!");
-                        handleFailure(ProvisionFailureReason.COUNTRY_INFO_UNAVAILABLE, isMandatory,
-                                progressController);
-                    }
-                });
+        mContext.getMainExecutor().execute(() ->
+                observeApprovedCountryWork(owner, progressController, isMandatory, workManager,
+                        isDeviceInApprovedCountryWorkId, isInApprovedCountryCallback));
 
         // If the network is not available while checking if the device is in an approved country,
         // wait for a finite amount of time for the network to come back up, to avoid blocking
@@ -265,6 +286,43 @@ public final class ProvisionHelperImpl implements ProvisionHelper {
                 }
             }, mExecutor);
         }, IS_DEVICE_IN_APPROVED_COUNTRY_NETWORK_TIMEOUT_MS);
+    }
+
+    private void observeApprovedCountryWork(
+            LifecycleOwner owner,
+            ProvisioningProgressController progressController,
+            boolean isMandatory,
+            WorkManager workManager,
+            UUID isDeviceInApprovedCountryWorkId,
+            FutureCallback<String> isInApprovedCountryCallback) {
+        workManager.getWorkInfoByIdLiveData(isDeviceInApprovedCountryWorkId)
+                .observe(owner, workInfo -> {
+                    if (workInfo == null) return;
+                    LogUtil.d(TAG, "WorkInfo changed: " + workInfo);
+                    switch (workInfo.getState()) {
+                        case SUCCEEDED -> {
+                            if (workInfo.getOutputData().getBoolean(KEY_IS_IN_APPROVED_COUNTRY,
+                                    false)) {
+                                Futures.addCallback(
+                                        SetupParametersClient.getInstance().getKioskPackage(),
+                                        isInApprovedCountryCallback, mExecutor);
+                            } else {
+                                LogUtil.i(TAG, "Not in eligible country");
+                                handleFailure(ProvisionFailureReason.NOT_IN_ELIGIBLE_COUNTRY,
+                                        isMandatory, progressController);
+                            }
+                        }
+                        case FAILED, CANCELLED -> {
+                            LogUtil.w(TAG, "Failed to get country eligibility!");
+                            handleFailure(
+                                    ProvisionFailureReason.COUNTRY_INFO_UNAVAILABLE, isMandatory,
+                                    progressController);
+                        }
+                        default -> {
+                            // Do nothing for other states (ENQUEUED, RUNNING, BLOCKED)
+                        }
+                    }
+                });
     }
 
     private void installFromPlay(LifecycleOwner owner, String kioskPackage, boolean isMandatory,
@@ -314,6 +372,8 @@ public final class ProvisionHelperImpl implements ProvisionHelper {
                                 ReportDeviceProvisionStateWorker.reportSetupCompleted(workManager);
                                 ReviewDeviceProvisionStateWorker.cancelJobs(
                                         WorkManager.getInstance(mContext));
+                                GlobalParametersClient.getInstance()
+                                        .setTrustedKioskInstalled(true);
                                 mStateController.postSetNextStateForEventRequest(PROVISION_KIOSK);
                             } else if (state == FAILED) {
                                 LogUtil.w(TAG, "Play installation failed!");
@@ -438,16 +498,82 @@ public final class ProvisionHelperImpl implements ProvisionHelper {
      * app.
      */
     public static void setPreinstalledKioskAllowed(Context context, boolean enabled) {
+        LogUtil.d(TAG, "setPreinstalledKioskAllowed: " + enabled);
         getSharedPreferences(context).edit().putBoolean(USE_PREINSTALLED_KIOSK_PREF, enabled)
                 .apply();
     }
 
     /**
      * Returns true if provisioning should skip play install if there is already a preinstalled
-     * kiosk app. By default, this returns true for debuggable build.
+     * kiosk app.
+     *
+     * In order for device to be able to trust preinstalled kiosk app, device must have
+     * been provisioned via Internet Connection at least once. This is to prevent package squatting.
+     *
+     * By default, this returns true for debuggable build.
      */
-    private static boolean getPreinstalledKioskAllowed(Context context) {
-        return Build.isDebuggable() && getSharedPreferences(context).getBoolean(
-                USE_PREINSTALLED_KIOSK_PREF, Build.isDebuggable());
+    private boolean canUsePreinstalledKiosk(boolean isTrustedKioskInstalled) {
+        if (isDebuggingPreinstalledKioskAllowed()) {
+            LogUtil.i(TAG, "Preinstalled kiosk is allowed for debuggable build.");
+            return true;
+        }
+
+        if (isTrustedKioskInstalled) {
+            LogUtil.i(TAG, "Trusted kiosk already installed; allow preinstalled.");
+            return true;
+        }
+
+        return false;
+    }
+
+    private boolean isDebuggingPreinstalledKioskAllowed() {
+        return Build.isDebuggable() && getSharedPreferences(mContext).getBoolean(
+                    USE_PREINSTALLED_KIOSK_PREF, Build.isDebuggable());
+    }
+
+    private boolean canEnsurePackageInstalledForCurrentUser(String packageName) {
+      if (isPackageInstalledForCurrentUser(packageName)) {
+        LogUtil.i(TAG, "Kiosk app is pre-installed for this user.");
+        return true;
+      }
+
+      if (isPackageInstalledForAnyUser(packageName)) {
+        LogUtil.i(TAG, "Kiosk app is pre-installed for some user. Porting it to this user.");
+        return installExistingPackageForUser(packageName);
+      }
+
+      return false;
+    }
+
+    private boolean isPackageInstalledForCurrentUser(String packageName) {
+        try {
+            mContext.getPackageManager().getPackageInfo(packageName, 0);
+            return true;
+        } catch (NameNotFoundException e) {
+            LogUtil.d(TAG, "Package not installed for the current user", e);
+            return false;
+        }
+    }
+
+    private boolean isPackageInstalledForAnyUser(String packageName) {
+        try {
+            mContext.getPackageManager().getPackageInfo(packageName,
+                PackageManager.MATCH_ANY_USER);
+            return true;
+        } catch (NameNotFoundException e) {
+            LogUtil.d(TAG, "Package not installed for any user", e);
+            return false;
+        }
+    }
+
+    private boolean installExistingPackageForUser(String packageName) {
+        try {
+            mContext.getPackageManager().getPackageInstaller().installExistingPackage(
+                              packageName, PackageManager.INSTALL_REASON_UNKNOWN, null);
+            return true;
+        } catch (Exception e) {
+            LogUtil.e(TAG, "Exception during installation of existing package: " + packageName, e);
+            return false;
+        }
     }
 }

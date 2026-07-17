@@ -37,4 +37,6 @@ interface IGlobalParametersService {
     void setLastReceivedProvisionState(int provisionState);
     int getLockTaskType();
     void setLockTaskType(int lockTaskType);
+    boolean isTrustedKioskInstalled();
+    void setTrustedKioskInstalled(boolean isTrustedKioskInstalled);
 }

@@ -24,6 +24,8 @@ import static com.android.devicelockcontroller.common.DeviceLockConstants.Provis
 import static com.android.devicelockcontroller.common.DeviceLockConstants.ProvisioningType.TYPE_RECOL;
 import static com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionEvent.PROVISION_KIOSK;
 import static com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionEvent.PROVISION_PAUSE;
+import static com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionState.PROVISION_SUCCEEDED;
+import static com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionState.UNPROVISIONED;
 import static com.android.devicelockcontroller.provision.worker.IsDeviceInApprovedCountryWorker.KEY_IS_IN_APPROVED_COUNTRY;
 import static com.android.devicelockcontroller.provision.worker.PauseProvisioningWorker.REPORT_PROVISION_PAUSED_BY_USER_WORK;
 import static com.android.devicelockcontroller.provision.worker.ReportDeviceProvisionStateWorker.KEY_IS_PROVISION_SUCCESSFUL;
@@ -36,10 +38,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.spy;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Looper;
@@ -124,6 +128,10 @@ public final class ProvisionHelperImplTest {
     private ProvisioningProgressController mProgressController;
     @Captor
     private ArgumentCaptor<ProvisioningProgress> mProvisioningProgressArgumentCaptor;
+    @Mock
+    private PackageManager mMockPackageManager;
+    @Mock
+    private PackageInstaller mMockPackageInstaller;
 
     private TestDeviceLockControllerApplication mTestApp;
     private ProvisionHelperImpl mProvisionHelper;
@@ -132,17 +140,19 @@ public final class ProvisionHelperImplTest {
     private TestDriver mTestDriver;
     private TestWorkerFactory mTestWorkerFactory;
 
+    private Executor mExecutor;
+
     @Before
     public void setUp() {
         mTestApp = ApplicationProvider.getApplicationContext();
         mFeatureFlagProvider = mTestApp.getFeatureFlagProvider();
         mMockStateController = mTestApp.getProvisionStateController();
-        Executor executor = TestingExecutors.sameThreadScheduledExecutor();
+        mExecutor = TestingExecutors.sameThreadScheduledExecutor();
         ProvisionHelperImpl.getSharedPreferences(mTestApp).edit().clear().commit();
-        mProvisionHelper = new ProvisionHelperImpl(mTestApp, mMockStateController, executor);
+        mProvisionHelper = new ProvisionHelperImpl(mTestApp, mMockStateController, mExecutor);
         mTestWorkerFactory = new TestWorkerFactory();
         WorkManagerTestInitHelper.initializeTestWorkManager(mTestApp,
-                new Configuration.Builder().setExecutor(executor).setWorkerFactory(
+                new Configuration.Builder().setExecutor(mExecutor).setWorkerFactory(
                         mTestWorkerFactory).build());
         mTestDriver = WorkManagerTestInitHelper.getTestDriver(mTestApp);
         setupLifecycle();
@@ -266,13 +276,16 @@ public final class ProvisionHelperImplTest {
     }
 
     @Test
-    public void installKiosk_onDebuggableBuild_thenUseInstalledApp() throws Exception {
-        // GIVEN build is debuggable build and kiosk app is installed
+    public void installKiosk_onDebuggableBuildAndUntrustedKioskSideloaded_thenUseInstalledApp()
+            throws Exception {
+        // GIVEN build is debuggable build and kiosk app is sideloaded
         ShadowBuild.setIsDebuggable(true);
         setupSetupParameters();
-        installKioskApp();
         setupLifecycle();
-
+        setupPreinstalledPackageMocks(
+                /* isInstalledForCurrentUser= */ true,
+                /* isInstalledForAnotherUser= */ false);
+        GlobalParametersClient.getInstance().setTrustedKioskInstalled(false);
         // GIVEN Country is approved and play installation would fail.
         mTestWorkerFactory.setWorkResult(COUNTRY_WORKER_CLASS_NAME,
                 Result.success(
@@ -290,10 +303,46 @@ public final class ProvisionHelperImplTest {
         verifyProgressesSet(Arrays.asList(ProvisioningProgress.GETTING_DEVICE_READY,
                 ProvisioningProgress.INSTALLING_KIOSK_APP,
                 ProvisioningProgress.OPENING_KIOSK_APP));
-
         // THEN play installation work is not enqueued.
         assertWorkNotEnqueued(PLAY_INSTALL_WORKER_UNIQUE_NAME);
+        // THEN provision complete is reported
+        mTestWorkerFactory.setWorkerInputDataAssert(
+                ReportDeviceProvisionStateWorker.class.getName(), data -> {
+                    assertThat(data.getBoolean(KEY_IS_PROVISION_SUCCESSFUL, false)).isTrue();
+                });
+        executeWork(ReportDeviceProvisionStateWorker.REPORT_PROVISION_STATE_WORK_NAME);
+    }
 
+    @Test
+    public void installKiosk_onDebuggableBuildAndTrustedKioskAlreadyInstalled_thenUseInstalledApp()
+            throws Exception {
+        // GIVEN build is debuggable build and kiosk app is sideloaded
+        ShadowBuild.setIsDebuggable(true);
+        setupSetupParameters();
+        setupLifecycle();
+        setupPreinstalledPackageMocks(
+                /* isInstalledForCurrentUser= */ true,
+                /* isInstalledForAnotherUser= */ false);
+        GlobalParametersClient.getInstance().setTrustedKioskInstalled(true);
+        // GIVEN Country is approved and play installation would fail.
+        mTestWorkerFactory.setWorkResult(COUNTRY_WORKER_CLASS_NAME,
+                Result.success(
+                        new Data.Builder().putBoolean(KEY_IS_IN_APPROVED_COUNTRY, true).build()));
+
+
+        // WHEN installation is executed
+        mProvisionHelper.scheduleKioskAppInstallation(mMockLifecycleOwner,
+                mProgressController, /* isProvisionMandatory= */ false);
+        shadowOf(Looper.getMainLooper()).idle();
+
+        // THEN go through correct ProvisioningProgress and advance to next state.
+        assertWorkNotEnqueued(COUNTRY_WORKER_UNIQUE_NAME);
+        verify(mMockStateController).postSetNextStateForEventRequest(eq(PROVISION_KIOSK));
+        verifyProgressesSet(Arrays.asList(ProvisioningProgress.GETTING_DEVICE_READY,
+                ProvisioningProgress.INSTALLING_KIOSK_APP,
+                ProvisioningProgress.OPENING_KIOSK_APP));
+        // THEN play installation work is not enqueued.
+        assertWorkNotEnqueued(PLAY_INSTALL_WORKER_UNIQUE_NAME);
         // THEN provision complete is reported
         mTestWorkerFactory.setWorkerInputDataAssert(
                 ReportDeviceProvisionStateWorker.class.getName(), data -> {
@@ -308,16 +357,17 @@ public final class ProvisionHelperImplTest {
         // GIVEN build is debuggable build and kiosk app is installed and flag is disabled
         ShadowBuild.setIsDebuggable(true);
         setupSetupParameters();
-        installKioskApp();
         setupLifecycle();
         ProvisionHelperImpl.setPreinstalledKioskAllowed(mTestApp, false);
-
+        setupPreinstalledPackageMocks(
+                /* isInstalledForCurrentUser= */ true,
+                /* isInstalledForAnotherUser= */ false);
         // GIVEN Country is approved and play installation would success.
         mTestWorkerFactory.setWorkResult(COUNTRY_WORKER_CLASS_NAME,
                 Result.success(
                         new Data.Builder().putBoolean(KEY_IS_IN_APPROVED_COUNTRY, true).build()));
         mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.success());
-
+        when(mMockStateController.getState()).thenReturn(Futures.immediateFuture(UNPROVISIONED));
 
         // WHEN installation is executed
         mProvisionHelper.scheduleKioskAppInstallation(mMockLifecycleOwner,
@@ -331,7 +381,6 @@ public final class ProvisionHelperImplTest {
                 ProvisioningProgress.INSTALLING_KIOSK_APP,
                 ProvisioningProgress.OPENING_KIOSK_APP));
         verify(mMockStateController).postSetNextStateForEventRequest(eq(PROVISION_KIOSK));
-
         // THEN provision complete is reported
         assertWorkEnqueued(PLAY_INSTALL_WORKER_UNIQUE_NAME);
         mTestWorkerFactory.setWorkerInputDataAssert(
@@ -347,16 +396,17 @@ public final class ProvisionHelperImplTest {
         // GIVEN build is non-debuggable build and kiosk app is installed and flag is enabled
         ShadowBuild.setIsDebuggable(false);
         setupSetupParameters();
-        installKioskApp();
         setupLifecycle();
         ProvisionHelperImpl.setPreinstalledKioskAllowed(mTestApp, true);
-
+        setupPreinstalledPackageMocks(
+                /* isInstalledForCurrentUser= */ true,
+                /* isInstalledForAnotherUser= */ false);
+        when(mMockStateController.getState()).thenReturn(Futures.immediateFuture(UNPROVISIONED));
         // GIVEN Country is approved and play installation would success.
         mTestWorkerFactory.setWorkResult(COUNTRY_WORKER_CLASS_NAME,
                 Result.success(
                         new Data.Builder().putBoolean(KEY_IS_IN_APPROVED_COUNTRY, true).build()));
         mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.success());
-
 
         // WHEN installation is executed
         mProvisionHelper.scheduleKioskAppInstallation(mMockLifecycleOwner,
@@ -386,10 +436,12 @@ public final class ProvisionHelperImplTest {
         // GIVEN build is non-debuggable build and kiosk app is installed and flag is disabled
         ShadowBuild.setIsDebuggable(false);
         setupSetupParameters();
-        installKioskApp();
         setupLifecycle();
         ProvisionHelperImpl.setPreinstalledKioskAllowed(mTestApp, false);
-
+        setupPreinstalledPackageMocks(
+                /* isInstalledForCurrentUser= */ true,
+                /* isInstalledForAnotherUser= */ false);
+        when(mMockStateController.getState()).thenReturn(Futures.immediateFuture(UNPROVISIONED));
         // GIVEN Country is approved and play installation would success.
         mTestWorkerFactory.setWorkResult(COUNTRY_WORKER_CLASS_NAME,
                 Result.success(
@@ -420,19 +472,78 @@ public final class ProvisionHelperImplTest {
     }
 
     @Test
-    public void installKiosk_whenAppIsNotPreinstalled_thenInstallFromPlay() throws Exception {
-        // GIVEN build is debuggable build and kiosk app is not installed
-        ShadowBuild.setIsDebuggable(true);
+    public void installKiosk_whenTrustedKioskAppInstalledForCurrentUser_thenInstallForCurrentUser()
+            throws Exception {
+        // GIVEN build is debuggable build and kiosk app is installed for another user
+        ShadowBuild.setIsDebuggable(false);
         setupSetupParameters();
         setupLifecycle();
-        checkKioskAppNotInstalled();
+        setupPreinstalledPackageMocks(
+                /* isInstalledForCurrentUser= */ true,
+                /* isInstalledForAnotherUser= */ false);
+        GlobalParametersClient.getInstance().setTrustedKioskInstalled(true).get();
+        mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.success());
 
-        // GIVEN Country is approved and play installation would success.
+        // WHEN installation is executed
+        mProvisionHelper.scheduleKioskAppInstallation(mMockLifecycleOwner,
+                mProgressController, /* isProvisionMandatory= */ false);
+        shadowOf(Looper.getMainLooper()).idle();
+
+        // THEN country check is bypassed, IsDeviceInApprovedCountryWorker is not enqueued
+        assertWorkNotEnqueued(COUNTRY_WORKER_UNIQUE_NAME);
+        // THEN go through correct ProvisioningProgress and advance to next state.
+        verify(mMockPackageInstaller, times(0)).installExistingPackage(
+            eq(TEST_KIOSK_PACKAGE), eq(PackageManager.INSTALL_REASON_UNKNOWN), eq(null));
+        verifyProgressesSet(Arrays.asList(ProvisioningProgress.GETTING_DEVICE_READY,
+                ProvisioningProgress.INSTALLING_KIOSK_APP,
+                ProvisioningProgress.OPENING_KIOSK_APP));
+        verify(mMockStateController).postSetNextStateForEventRequest(eq(PROVISION_KIOSK));
+    }
+
+    @Test
+    public void installKiosk_whenTrustedKioskAppInstalledForAnotherUser_thenInstallForCurrentUser()
+            throws Exception {
+        // GIVEN build is debuggable build and kiosk app is installed for another user
+        ShadowBuild.setIsDebuggable(false);
+        setupSetupParameters();
+        setupLifecycle();
+        setupPreinstalledPackageMocks(
+                /* isInstalledForCurrentUser= */ false,
+                /* isInstalledForAnotherUser= */ true);
+        GlobalParametersClient.getInstance().setTrustedKioskInstalled(true).get();
+        mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.success());
+
+        // WHEN installation is executed
+        mProvisionHelper.scheduleKioskAppInstallation(mMockLifecycleOwner,
+                mProgressController, /* isProvisionMandatory= */ false);
+        shadowOf(Looper.getMainLooper()).idle();
+
+        // THEN country check is bypassed, IsDeviceInApprovedCountryWorker is not enqueued
+        assertWorkNotEnqueued(COUNTRY_WORKER_UNIQUE_NAME);
+        // THEN go through correct ProvisioningProgress and advance to next state.
+        verify(mMockPackageInstaller).installExistingPackage(
+            eq(TEST_KIOSK_PACKAGE), eq(PackageManager.INSTALL_REASON_UNKNOWN), eq(null));
+        verifyProgressesSet(Arrays.asList(ProvisioningProgress.GETTING_DEVICE_READY,
+                ProvisioningProgress.INSTALLING_KIOSK_APP,
+                ProvisioningProgress.OPENING_KIOSK_APP));
+        verify(mMockStateController).postSetNextStateForEventRequest(eq(PROVISION_KIOSK));
+    }
+
+    @Test
+    public void installKiosk_whenNotTrustedKioskAppSideloadedForCurrentUser_thenInstallFromPlay()
+            throws Exception {
+        // GIVEN build is non-debuggable build and kiosk app is not installed
+        ShadowBuild.setIsDebuggable(false);
+        setupSetupParameters();
+        setupLifecycle();
+        setupPreinstalledPackageMocks(
+                /* isInstalledForCurrentUser= */ true,
+                /* isInstalledForAnotherUser= */ false);
+        GlobalParametersClient.getInstance().setTrustedKioskInstalled(false).get();
         mTestWorkerFactory.setWorkResult(COUNTRY_WORKER_CLASS_NAME,
                 Result.success(
                         new Data.Builder().putBoolean(KEY_IS_IN_APPROVED_COUNTRY, true).build()));
         mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.success());
-
 
         // WHEN installation is executed
         mProvisionHelper.scheduleKioskAppInstallation(mMockLifecycleOwner,
@@ -441,13 +552,53 @@ public final class ProvisionHelperImplTest {
         executeWork(COUNTRY_WORKER_UNIQUE_NAME);
         executeWork(PLAY_INSTALL_WORKER_UNIQUE_NAME);
 
-        // THEN go through correct ProvisioningProgress and advance to next state.
+        // THEN we do not port from another user but install from play
+        verify(mMockPackageInstaller, never()).installExistingPackage(
+            eq(TEST_KIOSK_PACKAGE), eq(PackageManager.INSTALL_REASON_UNKNOWN), eq(null));
         verifyProgressesSet(Arrays.asList(ProvisioningProgress.GETTING_DEVICE_READY,
                 ProvisioningProgress.INSTALLING_KIOSK_APP,
                 ProvisioningProgress.OPENING_KIOSK_APP));
         verify(mMockStateController).postSetNextStateForEventRequest(eq(PROVISION_KIOSK));
+        assertWorkEnqueued(PLAY_INSTALL_WORKER_UNIQUE_NAME);
+        mTestWorkerFactory.setWorkerInputDataAssert(
+                ReportDeviceProvisionStateWorker.class.getName(), data -> {
+                    assertThat(data.getBoolean(KEY_IS_PROVISION_SUCCESSFUL, false)).isTrue();
+                });
+        executeWork(ReportDeviceProvisionStateWorker.REPORT_PROVISION_STATE_WORK_NAME);
+    }
 
-        // THEN provision complete is reported
+    @Test
+    public void installKiosk_whenKiosAppIsSideloadedForAnotherUser_thenInstallFromPlay()
+            throws Exception {
+        // GIVEN build is non-debuggable build and kiosk app is sideloaded for another user
+        ShadowBuild.setIsDebuggable(false);
+        setupSetupParameters();
+        setupLifecycle();
+        setupPreinstalledPackageMocks(
+                /* isInstalledForCurrentUser= */ false,
+                /* isInstalledForAnotherUser= */ true);
+        GlobalParametersClient.getInstance().setTrustedKioskInstalled(false).get();
+        when(mMockStateController.getState()).thenReturn(
+                Futures.immediateFailedFuture(new Exception("Unknown provision state")));
+        mTestWorkerFactory.setWorkResult(COUNTRY_WORKER_CLASS_NAME,
+                Result.success(
+                        new Data.Builder().putBoolean(KEY_IS_IN_APPROVED_COUNTRY, true).build()));
+        mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.success());
+
+        // WHEN installation is executed
+        mProvisionHelper.scheduleKioskAppInstallation(mMockLifecycleOwner,
+                mProgressController, /* isProvisionMandatory= */ false);
+        shadowOf(Looper.getMainLooper()).idle();
+        executeWork(COUNTRY_WORKER_UNIQUE_NAME);
+        executeWork(PLAY_INSTALL_WORKER_UNIQUE_NAME);
+
+        // THEN we do not port from another user but install from play
+        verify(mMockPackageInstaller, never()).installExistingPackage(
+            eq(TEST_KIOSK_PACKAGE), eq(PackageManager.INSTALL_REASON_UNKNOWN), eq(null));
+        verifyProgressesSet(Arrays.asList(ProvisioningProgress.GETTING_DEVICE_READY,
+                ProvisioningProgress.INSTALLING_KIOSK_APP,
+                ProvisioningProgress.OPENING_KIOSK_APP));
+        verify(mMockStateController).postSetNextStateForEventRequest(eq(PROVISION_KIOSK));
         assertWorkEnqueued(PLAY_INSTALL_WORKER_UNIQUE_NAME);
         mTestWorkerFactory.setWorkerInputDataAssert(
                 ReportDeviceProvisionStateWorker.class.getName(), data -> {
@@ -464,6 +615,7 @@ public final class ProvisionHelperImplTest {
                 Result.success(
                         new Data.Builder().putBoolean(KEY_IS_IN_APPROVED_COUNTRY, true).build()));
         mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.failure());
+        when(mMockStateController.getState()).thenReturn(Futures.immediateFuture(UNPROVISIONED));
 
         // WHEN installation is executed for mandatory provisioning
         mProvisionHelper.scheduleKioskAppInstallation(mMockLifecycleOwner,
@@ -497,6 +649,7 @@ public final class ProvisionHelperImplTest {
                 Result.success(
                         new Data.Builder().putBoolean(KEY_IS_IN_APPROVED_COUNTRY, true).build()));
         mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.failure());
+        when(mMockStateController.getState()).thenReturn(Futures.immediateFuture(UNPROVISIONED));
 
 
         // WHEN installation is executed for mandatory provisioning
@@ -518,6 +671,7 @@ public final class ProvisionHelperImplTest {
         Bundle bundle = new Bundle();
         bundle.putInt(EXTRA_PROVISIONING_TYPE, TYPE_RECOL);
         SetupParametersClient.getInstance().createPrefs(bundle).get();
+        when(mMockStateController.getState()).thenReturn(Futures.immediateFuture(UNPROVISIONED));
 
         // GIVEN Country is approved and play installation would fail.
         mTestWorkerFactory.setWorkResult(COUNTRY_WORKER_CLASS_NAME,
@@ -545,7 +699,7 @@ public final class ProvisionHelperImplTest {
         Bundle bundle = new Bundle();
         bundle.putInt(EXTRA_PROVISIONING_TYPE, TYPE_RECOL);
         SetupParametersClient.getInstance().createPrefs(bundle).get();
-
+        when(mMockStateController.getState()).thenReturn(Futures.immediateFuture(UNPROVISIONED));
         // GIVEN Country is approved and play installation would fail.
         mTestWorkerFactory.setWorkResult(COUNTRY_WORKER_CLASS_NAME,
                 Result.success(
@@ -574,6 +728,7 @@ public final class ProvisionHelperImplTest {
                 Result.success(
                         new Data.Builder().putBoolean(KEY_IS_IN_APPROVED_COUNTRY, true).build()));
         mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.failure());
+        when(mMockStateController.getState()).thenReturn(Futures.immediateFuture(UNPROVISIONED));
 
 
         // WHEN installation is executed for mandatory provisioning
@@ -598,7 +753,7 @@ public final class ProvisionHelperImplTest {
                 Result.success(
                         new Data.Builder().putBoolean(KEY_IS_IN_APPROVED_COUNTRY, true).build()));
         mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.failure());
-
+        when(mMockStateController.getState()).thenReturn(Futures.immediateFuture(UNPROVISIONED));
 
         // WHEN installation is executed for non-mandatory provisioning
         mProvisionHelper.scheduleKioskAppInstallation(mMockLifecycleOwner,
@@ -622,7 +777,7 @@ public final class ProvisionHelperImplTest {
                 Result.success(
                         new Data.Builder().putBoolean(KEY_IS_IN_APPROVED_COUNTRY, true).build()));
         mTestWorkerFactory.setWorkResult(PLAY_INSTALL_WORKER_CLASS_NAME, Result.failure());
-
+        when(mMockStateController.getState()).thenReturn(Futures.immediateFuture(UNPROVISIONED));
 
         // WHEN installation is executed for mandatory provisioning
         mProvisionHelper.scheduleKioskAppInstallation(mMockLifecycleOwner,
@@ -719,8 +874,11 @@ public final class ProvisionHelperImplTest {
         assertWorkNotEnqueued(REPORT_PROVISION_PAUSED_BY_USER_WORK);
     }
 
-
     private void executeWork(String uniqueWorkName) throws Exception {
+        executeWork(uniqueWorkName, mTestApp);
+    }
+
+    private void executeWork(String uniqueWorkName, Context mTestApp) throws Exception {
         List<WorkInfo> workInfoList = Futures.getChecked(
                 WorkManager.getInstance(mTestApp)
                         .getWorkInfosForUniqueWork(uniqueWorkName), Exception.class);
@@ -738,11 +896,31 @@ public final class ProvisionHelperImplTest {
         ShadowLooper.runUiThreadTasks();
     }
 
-    private void installKioskApp() {
-        ShadowPackageManager pm = Shadows.shadowOf(mTestApp.getPackageManager());
-        PackageInfo kioskPackageInfo = new PackageInfo();
-        kioskPackageInfo.packageName = TEST_KIOSK_PACKAGE;
-        pm.installPackage(kioskPackageInfo);
+    private void setupPreinstalledPackageMocks(
+            boolean isInstalledForCurrentUser,
+            boolean isInstalledForAnotherUser) throws Exception {
+        Context mSpyContext = spy(mTestApp);
+        when(mSpyContext.getPackageManager()).thenReturn(mMockPackageManager);
+        when(mMockPackageManager.getPackageInstaller()).thenReturn(mMockPackageInstaller);
+        mProvisionHelper = new ProvisionHelperImpl(mSpyContext, mMockStateController, mExecutor);
+
+        if (isInstalledForCurrentUser) {
+            when(mMockPackageManager.getPackageInfo(eq(TEST_KIOSK_PACKAGE), eq(0)))
+                    .thenReturn(new PackageInfo());
+        } else {
+            when(mMockPackageManager.getPackageInfo(eq(TEST_KIOSK_PACKAGE), eq(0)))
+                    .thenThrow(new PackageManager.NameNotFoundException());
+            return;
+        }
+
+        if (isInstalledForAnotherUser) {
+            when(mMockPackageManager.getPackageInfo(eq(TEST_KIOSK_PACKAGE),
+                    eq(PackageManager.MATCH_ANY_USER))).thenReturn(new PackageInfo());
+        } else {
+            when(mMockPackageManager.getPackageInfo(eq(TEST_KIOSK_PACKAGE),
+                    eq(PackageManager.MATCH_ANY_USER)))
+                    .thenThrow(new PackageManager.NameNotFoundException());
+        }
     }
 
     private void checkKioskAppNotInstalled() {
