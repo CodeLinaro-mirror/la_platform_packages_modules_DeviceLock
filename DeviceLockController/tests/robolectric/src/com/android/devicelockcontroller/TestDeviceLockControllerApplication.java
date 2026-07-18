@@ -51,7 +51,7 @@ import org.robolectric.TestLifecycleApplication;
 import java.lang.reflect.Method;
 
 /** Application class that provides mock objects for tests. */
-public final class TestDeviceLockControllerApplication extends Application
+public class TestDeviceLockControllerApplication extends Application
         implements PolicyObjectsProvider,
                 TestLifecycleApplication,
                 DeviceLockControllerSchedulerProvider,

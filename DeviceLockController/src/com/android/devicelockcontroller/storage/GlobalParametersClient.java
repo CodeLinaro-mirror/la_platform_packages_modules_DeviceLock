@@ -281,4 +281,28 @@ public final class GlobalParametersClient extends DlcClient {
                     return null;
                 });
     }
+
+    /**
+     * Checks if trusted kiosk has been installed.
+     *
+     * @return true if a trusted kiosk app has been installed via Google Play.
+     */
+    @SuppressWarnings("GuardedBy") // mLock already held in "call" (error prone).
+    public ListenableFuture<Boolean> isTrustedKioskInstalled() {
+        return call(() -> asInterface(getService()).isTrustedKioskInstalled());
+    }
+
+    /**
+     * Sets whether trusted kiosk is installed.
+     *
+     * @param isTrusted whether trusted kiosk is installed.
+     */
+    @SuppressWarnings("GuardedBy") // mLock already held in "call" (error prone).
+    public ListenableFuture<Void> setTrustedKioskInstalled(boolean isTrusted) {
+        return call(
+                () -> {
+                    asInterface(getService()).setTrustedKioskInstalled(isTrusted);
+                    return null;
+                });
+    }
 }

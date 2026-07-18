@@ -46,6 +46,7 @@ final class GlobalParameters {
     private static final String KEY_FINALIZATION_STATE = "finalization_state";
     private static final String KEY_LOCK_TASK_TYPE = "lock-task-type";
     public static final String KEY_IS_PROVISION_READY = "key-is-provision-ready";
+    private static final String KEY_TRUSTED_KIOSK_INSTALLED = "trusted-kiosk-installed";
 
     private GlobalParameters() {
     }
@@ -64,6 +65,17 @@ final class GlobalParameters {
         getSharedPreferences(context)
                 .edit()
                 .putBoolean(KEY_IS_PROVISION_READY, isProvisionReady)
+                .apply();
+     }
+
+    static boolean isTrustedKioskInstalled(Context context) {
+        return getSharedPreferences(context).getBoolean(KEY_TRUSTED_KIOSK_INSTALLED, false);
+    }
+
+    static void setTrustedKioskInstalled(Context context, boolean isTrusted) {
+        getSharedPreferences(context)
+                .edit()
+                .putBoolean(KEY_TRUSTED_KIOSK_INSTALLED, isTrusted)
                 .apply();
     }
 
@@ -189,7 +201,8 @@ final class GlobalParameters {
                                 + "%s: %s\n" // device_state:
                                 + "%s: %s\n" // is-provision-ready:
                                 + "%s: %s\n" // lock-task-type:
-                                + "%s: %s\n", // finalization state:
+                                + "%s: %s\n" // finalization state:
+                                + "%s: %s\n", // trusted_kiosk_installed:
                         KEY_REGISTERED_DEVICE_ID,
                         getRegisteredDeviceId(context),
                         KEY_FORCED_PROVISION,
@@ -203,7 +216,9 @@ final class GlobalParameters {
                         KEY_LOCK_TASK_TYPE,
                         getLockTaskType(context),
                         KEY_FINALIZATION_STATE,
-                        getFinalizationState(context)
+                        getFinalizationState(context),
+                        KEY_TRUSTED_KIOSK_INSTALLED,
+                        isTrustedKioskInstalled(context)
                 ));
     }
 }
