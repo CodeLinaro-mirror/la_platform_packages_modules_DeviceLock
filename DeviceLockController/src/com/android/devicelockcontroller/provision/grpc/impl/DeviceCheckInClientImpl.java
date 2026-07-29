@@ -85,8 +85,6 @@ import java.util.concurrent.TimeUnit;
  * service.
  * <p>
  * gRPC calls will attempt to use a non-VPN network if the default network fails.
- *
- * TODO(b/336639719): Add unit test coverage for the VPN fallback logic
  */
 @Keep
 public final class DeviceCheckInClientImpl extends DeviceCheckInClient {
