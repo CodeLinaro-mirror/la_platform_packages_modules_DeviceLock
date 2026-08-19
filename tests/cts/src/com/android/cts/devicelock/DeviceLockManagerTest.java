@@ -432,7 +432,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_EXTRA_DEVICE_LOCK_VERSION)
     @ApiTest(apis = {"android.devicelock.DeviceLockManager#EXTRA_DEVICE_LOCK_VERSION"})
     public void extraDeviceLockVersionShouldHaveValidValue() {
         assertThat(DeviceLockManager.EXTRA_DEVICE_LOCK_VERSION)
