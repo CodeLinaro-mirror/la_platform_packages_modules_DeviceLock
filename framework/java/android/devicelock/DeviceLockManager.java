@@ -16,7 +16,6 @@
 
 package android.devicelock;
 
-import static com.android.devicelock.flags.Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED;
 
 import android.Manifest.permission;
 import android.annotation.CallbackExecutor;
@@ -497,7 +496,6 @@ public final class DeviceLockManager {
      * @throws RuntimeException if there are binder communications errors
      */
     @RequiresPermission(permission.MANAGE_DEVICE_LOCK_STATE)
-    @FlaggedApi(FLAG_NOTIFY_KIOSK_SETUP_FINISHED)
     public void notifyKioskSetupFinished(
             @NonNull @CallbackExecutor Executor executor,
             @NonNull OutcomeReceiver<Void, Exception> callback){

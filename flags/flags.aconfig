@@ -31,11 +31,13 @@ flag {
     bug: "402302549"
 }
 
+# Deprecated: Released in Android 16 (SDK 36.1). All code references and tests
+# have been cleaned up. Retained for exported container compatibility.
 flag {
     name: "notify_kiosk_setup_finished"
     is_exported: true
     namespace: "growth_dlc"
-    description: "Flag for API to notify the controller that the kiosk setup has finished"
+    description: "[DEPRECATED] Flag for API to notify the controller that the kiosk setup has finished"
     bug: "402292744"
 }
 
