@@ -16,7 +16,6 @@
 
 package android.devicelock;
 
-import static com.android.devicelock.flags.Flags.FLAG_DEVICE_ID_TYPE_SERIAL;
 
 import android.annotation.FlaggedApi;
 import android.annotation.Hide;
@@ -47,7 +46,6 @@ public final class DeviceId {
     /** The device id is a MEID */
     public static final int DEVICE_ID_TYPE_MEID = 1;
     /** The device id is a serial number */
-    @FlaggedApi(FLAG_DEVICE_ID_TYPE_SERIAL)
     public static final int DEVICE_ID_TYPE_SERIAL_NUMBER = 2;
 
     private final @DeviceIdType int mType;
