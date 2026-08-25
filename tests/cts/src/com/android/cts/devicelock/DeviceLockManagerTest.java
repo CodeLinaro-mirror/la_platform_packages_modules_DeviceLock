@@ -318,7 +318,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED)
     @ApiTest(apis = {"android.devicelock.DeviceLockManager#notifyKioskSetupFinished"})
     public void notifyKioskSetupFinishedCheck(){
         ListenableFuture<Void> notifyKioskSetupFinishedFuture = getNotifyKioskSetupFinishedFuture();
@@ -445,7 +444,6 @@ public final class DeviceLockManagerTest {
 
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED)
     @ApiTest(
             apis = {
                     "andriod.devicelock.DeviceLockManager#notifyKioskSetupFinished",
@@ -468,7 +466,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED)
     @ApiTest(
             apis = {
                     "andriod.devicelock.DeviceLockManager#notifyKioskSetupFinished",
@@ -493,7 +490,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED)
     @ApiTest(
             apis = {
                     "andriod.devicelock.DeviceLockManager#notifyKioskSetupFinished",

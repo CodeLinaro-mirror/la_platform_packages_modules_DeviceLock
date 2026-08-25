@@ -16,7 +16,7 @@ package android.devicelock {
     method public void getKioskApps(@NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<java.util.Map<Integer, String>, Exception>);
     method @RequiresPermission(android.Manifest.permission.MANAGE_DEVICE_LOCK_STATE) public void isDeviceLocked(@NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Boolean, Exception>);
     method @RequiresPermission(android.Manifest.permission.MANAGE_DEVICE_LOCK_STATE) public void lockDevice(@NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, Exception>);
-    method @FlaggedApi("com.android.devicelock.flags.notify_kiosk_setup_finished") @RequiresPermission(android.Manifest.permission.MANAGE_DEVICE_LOCK_STATE) public void notifyKioskSetupFinished(@NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, Exception>);
+    method @RequiresPermission(android.Manifest.permission.MANAGE_DEVICE_LOCK_STATE) public void notifyKioskSetupFinished(@NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, Exception>);
     method @RequiresPermission(android.Manifest.permission.MANAGE_DEVICE_LOCK_STATE) public void unlockDevice(@NonNull java.util.concurrent.Executor, @NonNull android.os.OutcomeReceiver<Void, Exception>);
     field public static final int DEVICE_LOCK_ROLE_FINANCING = 0; // 0x0
     field public static final String EXTRA_DEVICE_LOCK_VERSION = "android.devicelock.extra.DEVICE_LOCK_VERSION";
