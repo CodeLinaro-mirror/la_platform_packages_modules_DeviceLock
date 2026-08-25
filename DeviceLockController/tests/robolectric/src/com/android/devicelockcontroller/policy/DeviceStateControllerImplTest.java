@@ -22,11 +22,6 @@ import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
-import android.platform.test.flag.junit.SetFlagsRule;
-
-import com.android.devicelock.flags.Flags;
 import com.android.devicelockcontroller.FeatureFlagProvider;
 import com.android.devicelockcontroller.policy.DeviceStateController.DeviceState;
 import com.android.devicelockcontroller.policy.ProvisionStateController.ProvisionEvent;
@@ -53,9 +48,6 @@ public final class DeviceStateControllerImplTest {
     private static final String DEVICE_HAS_BEEN_CLEARED = "Device has been cleared!";
     @Rule
     public MockitoRule mMockitoRule = MockitoJUnit.rule();
-
-    @Rule
-    public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
     @Mock
     private DevicePolicyController mMockDevicePolicyController;
@@ -356,21 +348,6 @@ public final class DeviceStateControllerImplTest {
         assertThat(mDeviceStateController.isLocked().get()).isFalse();
     }
 
-    @Test
-    @DisableFlags(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
-    public void clearDevice_withUnprovisionedState_shouldThrowException()
-            throws ExecutionException, InterruptedException {
-        when(mMockProvisionStateController.getState()).thenReturn(
-                Futures.immediateFuture(ProvisionState.UNPROVISIONED));
-
-        ExecutionException thrown = assertThrows(ExecutionException.class,
-                () -> mDeviceStateController.clearDevice().get());
-        assertThat(thrown).hasCauseThat().isInstanceOf(RuntimeException.class);
-        assertThat(thrown).hasMessageThat().contains(USER_HAS_NOT_BEEN_PROVISIONED);
-
-        assertThat(GlobalParametersClient.getInstance().getDeviceState().get()).isEqualTo(
-                DeviceState.UNDEFINED);
-    }
 
     @Test
     public void clearDevice_withProvisionInProgressState_shouldThrowException()
@@ -460,7 +437,6 @@ public final class DeviceStateControllerImplTest {
     }
 
     @Test
-    @EnableFlags(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
     public void clearDevice_withUnprovisionedState_shouldNotThrowException()
             throws ExecutionException, InterruptedException {
         when(mMockProvisionStateController.getState()).thenReturn(

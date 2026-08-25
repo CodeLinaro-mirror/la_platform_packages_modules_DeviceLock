@@ -279,7 +279,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
     @ApiTest(apis = {"android.devicelock.DeviceLockManager#clearDeviceRestrictions"})
     public void clearDeviceRestrictionsPermissionCheck() {
         ListenableFuture<Void> clearDeviceRestrictionsFuture = getClearDeviceRestrictionsFuture();
@@ -319,7 +318,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED)
     @ApiTest(apis = {"android.devicelock.DeviceLockManager#notifyKioskSetupFinished"})
     public void notifyKioskSetupFinishedCheck(){
         ListenableFuture<Void> notifyKioskSetupFinishedFuture = getNotifyKioskSetupFinishedFuture();
@@ -419,7 +417,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
     @ApiTest(apis = {"android.devicelock.DeviceLockManager#clearDeviceRestrictions"})
     public void clearDeviceRestrictionsShouldSucceed()
             throws ExecutionException, InterruptedException, TimeoutException {
@@ -434,7 +431,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_EXTRA_DEVICE_LOCK_VERSION)
     @ApiTest(apis = {"android.devicelock.DeviceLockManager#EXTRA_DEVICE_LOCK_VERSION"})
     public void extraDeviceLockVersionShouldHaveValidValue() {
         assertThat(DeviceLockManager.EXTRA_DEVICE_LOCK_VERSION)
@@ -448,7 +444,6 @@ public final class DeviceLockManagerTest {
 
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED)
     @ApiTest(
             apis = {
                     "andriod.devicelock.DeviceLockManager#notifyKioskSetupFinished",
@@ -471,7 +466,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED)
     @ApiTest(
             apis = {
                     "andriod.devicelock.DeviceLockManager#notifyKioskSetupFinished",
@@ -496,7 +490,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED)
     @ApiTest(
             apis = {
                     "andriod.devicelock.DeviceLockManager#notifyKioskSetupFinished",

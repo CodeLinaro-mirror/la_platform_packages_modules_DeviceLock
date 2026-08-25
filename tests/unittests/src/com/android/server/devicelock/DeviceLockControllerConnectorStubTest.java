@@ -19,17 +19,12 @@ package com.android.server.devicelock;
 import static android.devicelock.DeviceLockManager.ENROLLMENT_TYPE_NONE;
 
 import static com.google.common.truth.Truth.assertThat;
-
 import static org.junit.Assert.assertThrows;
 
 import android.devicelock.DeviceLockManager.EnrollmentType;
 import android.os.OutcomeReceiver;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.concurrent.futures.CallbackToFutureAdapter;
-
-import com.android.devicelock.flags.Flags;
 
 import com.google.common.util.concurrent.ListenableFuture;
 
@@ -50,9 +45,6 @@ import java.util.concurrent.TimeoutException;
 public final class DeviceLockControllerConnectorStubTest {
     private DeviceLockControllerConnectorStub mDeviceLockControllerConnectorStub;
     private static final int TIMEOUT_SEC = 5;
-
-    @Rule
-    public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
     @Before
     public void setup() throws Exception {
@@ -88,18 +80,6 @@ public final class DeviceLockControllerConnectorStubTest {
         lockDeviceAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS);
     }
 
-    @Test
-    @DisableFlags(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
-    public void lockDevice_withClearedState_shouldThrowException()
-            throws ExecutionException, InterruptedException, TimeoutException {
-        // Given the device state is CLEARED
-        clearDeviceRestrictionsAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS);
-
-        // Locking the device fails
-        ExecutionException thrown = assertThrows(ExecutionException.class,
-                () -> lockDeviceAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS));
-        assertThat(thrown).hasCauseThat().isInstanceOf(IllegalStateException.class);
-    }
 
     @Test
     public void unlockDevice_withUndefinedState_shouldUnlockDevice()
@@ -130,18 +110,6 @@ public final class DeviceLockControllerConnectorStubTest {
         unlockDeviceAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS);
     }
 
-    @Test
-    @DisableFlags(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
-    public void unlockDevice_withClearedState_shouldThrowException()
-            throws ExecutionException, InterruptedException, TimeoutException {
-        // Given the device state is CLEARED
-        clearDeviceRestrictionsAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS);
-
-        // Unlocking the device fails
-        ExecutionException thrown = assertThrows(ExecutionException.class,
-                () -> unlockDeviceAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS));
-        assertThat(thrown).hasCauseThat().isInstanceOf(IllegalStateException.class);
-    }
 
     @Test
     public void clearDeviceRestrictions_withUndefinedState_shouldClearDeviceRestrictions()
@@ -172,18 +140,6 @@ public final class DeviceLockControllerConnectorStubTest {
         clearDeviceRestrictionsAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS);
     }
 
-    @Test
-    @DisableFlags(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
-    public void clearDeviceRestrictions_withClearedState_shouldThrowException()
-            throws ExecutionException, InterruptedException, TimeoutException {
-        // Given the device state is CLEARED
-        clearDeviceRestrictionsAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS);
-
-        // Clearing the device fails
-        ExecutionException thrown = assertThrows(ExecutionException.class,
-                () -> clearDeviceRestrictionsAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS));
-        assertThat(thrown).hasCauseThat().isInstanceOf(IllegalStateException.class);
-    }
 
     @Test
     public void notifyKioskSetupFinished_withLockedState_shouldLockDevice()
@@ -214,18 +170,6 @@ public final class DeviceLockControllerConnectorStubTest {
         notifyKioskSetupFinishedAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS);
     }
 
-    @Test
-    @DisableFlags(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
-    public void notifyKioskSetupFinished_withClearedState_shouldThrowException()
-            throws ExecutionException, InterruptedException, TimeoutException {
-        // Given the device state is CLEARED
-        clearDeviceRestrictionsAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS);
-
-        // Notifying kiosk setup finished fails
-        ExecutionException thrown = assertThrows(ExecutionException.class,
-                () -> notifyKioskSetupFinishedAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS));
-        assertThat(thrown).hasCauseThat().isInstanceOf(IllegalStateException.class);
-    }
 
     @Test
     public void isDeviceLocked_withUndefinedState_shouldThrownException() {
@@ -257,18 +201,6 @@ public final class DeviceLockControllerConnectorStubTest {
         assertThat(isDeviceLockedAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS)).isFalse();
     }
 
-    @Test
-    @DisableFlags(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
-    public void isDeviceLocked_withClearedState_shouldThrownException()
-            throws ExecutionException, InterruptedException, TimeoutException {
-        // Given the device state is CLEARED
-        clearDeviceRestrictionsAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS);
-
-        // Retrieving locked status fails
-        ExecutionException thrown = assertThrows(ExecutionException.class,
-                () -> isDeviceLockedAsync().get(TIMEOUT_SEC, TimeUnit.SECONDS));
-        assertThat(thrown).hasCauseThat().isInstanceOf(IllegalStateException.class);
-    }
 
     @Test
     public void getEnrollmentType_shouldReturnEnrollmentTypeNone()

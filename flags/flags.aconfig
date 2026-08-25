@@ -1,35 +1,43 @@
 package: "com.android.devicelock.flags"
 container: "com.android.devicelock"
 
+# Deprecated: Released in Android 15 (Android V). All code references and tests
+# have been cleaned up. Retained for exported container compatibility.
 flag {
     name: "clear_device_restrictions"
     is_exported: true
     namespace: "growth_dlc"
-    description: "Flag for API to clear device restrictions"
+    description: "[DEPRECATED] Flag for API to clear device restrictions"
     bug: "349177010"
 }
 
+# Deprecated: Released in Android 16 (SDK 36.1). All code references and tests
+# have been cleaned up. Retained for exported container compatibility.
 flag {
     name: "extra_device_lock_version"
     is_exported: true
     namespace: "growth_dlc"
-    description: "Flag for API to expose the EXTRA_DEVICE_LOCK_VERSION string constant"
+    description: "[DEPRECATED] Flag for API to expose the EXTRA_DEVICE_LOCK_VERSION string constant"
     bug: "402302552"
 }
 
+# Deprecated: Released in Android 16 (SDK 36.1). All code references and tests
+# have been cleaned up. Retained for exported container compatibility.
 flag {
     name: "get_enrollment_type"
     is_exported: true
     namespace: "growth_dlc"
-    description: "Flag for API to get the enrollment type for a device"
+    description: "[DEPRECATED] Flag for API to get the enrollment type for a device"
     bug: "402302549"
 }
 
+# Deprecated: Released in Android 16 (SDK 36.1). All code references and tests
+# have been cleaned up. Retained for exported container compatibility.
 flag {
     name: "notify_kiosk_setup_finished"
     is_exported: true
     namespace: "growth_dlc"
-    description: "Flag for API to notify the controller that the kiosk setup has finished"
+    description: "[DEPRECATED] Flag for API to notify the controller that the kiosk setup has finished"
     bug: "402292744"
 }
 
