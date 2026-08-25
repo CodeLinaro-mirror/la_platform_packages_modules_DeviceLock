@@ -21,11 +21,13 @@ flag {
     bug: "402302552"
 }
 
+# Deprecated: Released in Android 16 (SDK 36.1). All code references and tests
+# have been cleaned up. Retained for exported container compatibility.
 flag {
     name: "get_enrollment_type"
     is_exported: true
     namespace: "growth_dlc"
-    description: "Flag for API to get the enrollment type for a device"
+    description: "[DEPRECATED] Flag for API to get the enrollment type for a device"
     bug: "402302549"
 }
 
