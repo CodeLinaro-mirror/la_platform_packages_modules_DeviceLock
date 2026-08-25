@@ -279,7 +279,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
     @ApiTest(apis = {"android.devicelock.DeviceLockManager#clearDeviceRestrictions"})
     public void clearDeviceRestrictionsPermissionCheck() {
         ListenableFuture<Void> clearDeviceRestrictionsFuture = getClearDeviceRestrictionsFuture();
@@ -419,7 +418,6 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS)
     @ApiTest(apis = {"android.devicelock.DeviceLockManager#clearDeviceRestrictions"})
     public void clearDeviceRestrictionsShouldSucceed()
             throws ExecutionException, InterruptedException, TimeoutException {

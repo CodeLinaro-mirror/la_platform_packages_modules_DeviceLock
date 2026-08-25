@@ -22,7 +22,6 @@ import android.annotation.IntDef;
 import android.devicelock.DeviceLockManager.EnrollmentType;
 import android.os.OutcomeReceiver;
 
-import com.android.devicelock.flags.Flags;
 import com.android.internal.annotations.GuardedBy;
 
 import java.lang.annotation.ElementType;
@@ -60,10 +59,6 @@ public class DeviceLockControllerConnectorStub implements DeviceLockControllerCo
     @Override
     public void lockDevice(OutcomeReceiver<Void, Exception> callback) {
         synchronized (this) {
-            if (setExceptionIfDeviceIsCleared(callback)) {
-                return;
-            }
-
             mPseudoState = DevicePseudoState.LOCKED;
         }
         callback.onResult(/* result= */ null);
@@ -72,10 +67,6 @@ public class DeviceLockControllerConnectorStub implements DeviceLockControllerCo
     @Override
     public void unlockDevice(OutcomeReceiver<Void, Exception> callback) {
         synchronized (this) {
-            if (setExceptionIfDeviceIsCleared(callback)) {
-                return;
-            }
-
             mPseudoState = DevicePseudoState.UNLOCKED;
         }
         callback.onResult(/* result= */ null);
@@ -86,10 +77,6 @@ public class DeviceLockControllerConnectorStub implements DeviceLockControllerCo
         boolean isLocked;
 
         synchronized (this) {
-            if (setExceptionIfDeviceIsCleared(callback)) {
-                return;
-            }
-
             if (mPseudoState == DevicePseudoState.UNDEFINED) {
                 setException(callback, "isLocked called before setting the lock state");
 
@@ -110,10 +97,6 @@ public class DeviceLockControllerConnectorStub implements DeviceLockControllerCo
     @Override
     public void clearDeviceRestrictions(OutcomeReceiver<Void, Exception> callback) {
         synchronized (this) {
-            if (setExceptionIfDeviceIsCleared(callback)) {
-                return;
-            }
-
             mPseudoState = DevicePseudoState.CLEARED;
         }
         callback.onResult(/* result= */ null);
@@ -122,9 +105,6 @@ public class DeviceLockControllerConnectorStub implements DeviceLockControllerCo
     @Override
     public void notifyKioskSetupFinished(OutcomeReceiver<Void, Exception> callback) {
         synchronized (this) {
-            if (setExceptionIfDeviceIsCleared(callback)) {
-                return;
-            }
             // If the device is in undefined state, we assume that the device is unlocked.
             if (mPseudoState == DevicePseudoState.UNDEFINED) {
                 mPseudoState = DevicePseudoState.UNLOCKED;
@@ -167,20 +147,5 @@ public class DeviceLockControllerConnectorStub implements DeviceLockControllerCo
 
     private static void setException(OutcomeReceiver<?, Exception> callback, String message) {
         callback.onError(new IllegalStateException(message));
-    }
-
-    @GuardedBy("this")
-    private boolean setExceptionIfDeviceIsCleared(OutcomeReceiver<?, Exception> callback) {
-        if (Flags.clearDeviceRestrictions()) {
-            return false;
-        }
-
-        if (mPseudoState == DevicePseudoState.CLEARED) {
-            setException(callback, "Device has been cleared!");
-
-            return true;
-        }
-
-        return false;
     }
 }

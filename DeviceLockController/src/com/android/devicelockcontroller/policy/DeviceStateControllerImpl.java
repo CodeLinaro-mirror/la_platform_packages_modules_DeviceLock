@@ -29,7 +29,6 @@ import static com.android.devicelockcontroller.policy.ProvisionStateController.P
 import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 
-import com.android.devicelock.flags.Flags;
 import com.android.devicelockcontroller.FeatureFlagProvider;
 import com.android.devicelockcontroller.storage.GlobalParametersClient;
 
@@ -106,8 +105,7 @@ public final class DeviceStateControllerImpl implements DeviceStateController {
                         mPseudoDeviceState = deviceState;
                         // Do not apply any policies
                         return Futures.immediateVoidFuture();
-                    } else if (Flags.clearDeviceRestrictions()
-                            && (provisionState == UNPROVISIONED && deviceState == CLEARED)) {
+                    } else if (provisionState == UNPROVISIONED && deviceState == CLEARED) {
                         // During normal operation, we should not get clear requests in
                         // the UNPROVISIONED state. Used for CTS compliance.
                         mPseudoDeviceState = deviceState;

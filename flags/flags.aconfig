@@ -1,11 +1,13 @@
 package: "com.android.devicelock.flags"
 container: "com.android.devicelock"
 
+# Deprecated: Released in Android 15 (Android V). All code references and tests
+# have been cleaned up. Retained for exported container compatibility.
 flag {
     name: "clear_device_restrictions"
     is_exported: true
     namespace: "growth_dlc"
-    description: "Flag for API to clear device restrictions"
+    description: "[DEPRECATED] Flag for API to clear device restrictions"
     bug: "349177010"
 }
 

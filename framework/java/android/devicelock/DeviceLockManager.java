@@ -16,7 +16,6 @@
 
 package android.devicelock;
 
-import static com.android.devicelock.flags.Flags.FLAG_CLEAR_DEVICE_RESTRICTIONS;
 import static com.android.devicelock.flags.Flags.FLAG_EXTRA_DEVICE_LOCK_VERSION;
 import static com.android.devicelock.flags.Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED;
 
@@ -313,7 +312,6 @@ public final class DeviceLockManager {
      * @throws RuntimeException if there are binder communications errors
      */
     @RequiresPermission(permission.MANAGE_DEVICE_LOCK_STATE)
-    @FlaggedApi(FLAG_CLEAR_DEVICE_RESTRICTIONS)
     public void clearDeviceRestrictions(@NonNull @CallbackExecutor Executor executor,
             @NonNull OutcomeReceiver<Void, Exception> callback) {
         Objects.requireNonNull(executor);
