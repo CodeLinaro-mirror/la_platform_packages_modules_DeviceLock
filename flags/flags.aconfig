@@ -11,11 +11,13 @@ flag {
     bug: "349177010"
 }
 
+# Deprecated: Released in Android 16 (SDK 36.1). All code references and tests
+# have been cleaned up. Retained for exported container compatibility.
 flag {
     name: "extra_device_lock_version"
     is_exported: true
     namespace: "growth_dlc"
-    description: "Flag for API to expose the EXTRA_DEVICE_LOCK_VERSION string constant"
+    description: "[DEPRECATED] Flag for API to expose the EXTRA_DEVICE_LOCK_VERSION string constant"
     bug: "402302552"
 }
 

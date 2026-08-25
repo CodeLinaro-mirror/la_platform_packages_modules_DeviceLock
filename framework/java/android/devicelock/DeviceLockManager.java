@@ -16,7 +16,6 @@
 
 package android.devicelock;
 
-import static com.android.devicelock.flags.Flags.FLAG_EXTRA_DEVICE_LOCK_VERSION;
 import static com.android.devicelock.flags.Flags.FLAG_NOTIFY_KIOSK_SETUP_FINISHED;
 
 import android.Manifest.permission;
@@ -87,7 +86,6 @@ public final class DeviceLockManager {
      * activity between the legacy Device Owner(DO) based DeviceLock
      * solution (version 1) and successive versions.
      */
-    @FlaggedApi(FLAG_EXTRA_DEVICE_LOCK_VERSION)
     public static final String EXTRA_DEVICE_LOCK_VERSION =
             "android.devicelock.extra.DEVICE_LOCK_VERSION";
 
