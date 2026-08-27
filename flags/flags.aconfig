@@ -41,10 +41,12 @@ flag {
     bug: "402292744"
 }
 
+# Deprecated: Released in Android 16 (SDK 36.1). All code references and tests
+# have been cleaned up. Retained for exported container compatibility.
 flag {
     name: "device_id_type_serial"
     is_exported: true
     namespace: "growth_dlc"
-    description: "Flag for API to add the DEVICE_ID_TYPE_SERIAL to the Device ID types"
+    description: "[DEPRECATED] Flag for API to add the DEVICE_ID_TYPE_SERIAL to the Device ID types"
     bug: "402292747"
 }
