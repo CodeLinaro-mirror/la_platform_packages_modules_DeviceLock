@@ -29,7 +29,6 @@ import android.devicelock.DeviceLockManager;
 import android.os.Build;
 import android.os.OutcomeReceiver;
 import android.os.UserHandle;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.util.ArrayMap;
@@ -38,16 +37,18 @@ import androidx.concurrent.futures.CallbackToFutureAdapter;
 import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import com.android.bedstead.harrier.BedsteadJUnit4;
+import com.android.bedstead.harrier.DeviceState;
+import com.android.bedstead.harrier.annotations.RequireNotAutomotive;
 import com.android.compatibility.common.util.ApiTest;
 import com.android.compatibility.common.util.SystemUtil;
-import com.android.devicelock.flags.Flags;
 
 import com.google.common.util.concurrent.ListenableFuture;
 
+import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
 
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
@@ -59,9 +60,13 @@ import java.util.concurrent.TimeoutException;
 /**
  * Test system DeviceLockManager APIs.
  */
-@RunWith(JUnit4.class)
+@RunWith(BedsteadJUnit4.class)
 @SdkSuppress(minSdkVersion = Build.VERSION_CODES.UPSIDE_DOWN_CAKE, codeName = "UpsideDownCake")
 public final class DeviceLockManagerTest {
+    @ClassRule
+    @Rule
+    public static final DeviceState sDeviceState = new DeviceState();
+
     private final ExecutorService mExecutorService = Executors.newCachedThreadPool();
 
     private final Context mContext = InstrumentationRegistry.getInstrumentation().getContext();
@@ -417,6 +422,7 @@ public final class DeviceLockManagerTest {
     }
 
     @Test
+    @RequireNotAutomotive(reason = "DeviceLock features are not supported on Automotive devices")
     @ApiTest(apis = {"android.devicelock.DeviceLockManager#clearDeviceRestrictions"})
     public void clearDeviceRestrictionsShouldSucceed()
             throws ExecutionException, InterruptedException, TimeoutException {
